@@ -52,11 +52,12 @@ export const space = {
   '3xl': '4rem',
 } as const;
 
-// Typography
+// Typography (using Fontsource variable fonts for performance)
+// Japanese: Zen Kaku Gothic Antique (retro-futuristic gothic)
 export const fonts = {
-  mono: "'JetBrains Mono', 'Fira Code', 'Consolas', monospace",
-  display: "'Orbitron', 'Inter', sans-serif",
-  body: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  mono: "'JetBrains Mono Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace",
+  display: "'Orbitron', 'Zen Kaku Gothic Antique', 'Inter Variable', 'Inter', sans-serif",
+  body: "'Inter Variable', 'Inter', 'Zen Kaku Gothic Antique', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
 } as const;
 
 export const fontSizes = {

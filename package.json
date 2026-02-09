@@ -46,6 +46,10 @@
     "wrangler": "^3.114.17"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.2.8",
+    "@fontsource-variable/jetbrains-mono": "^5.2.8",
+    "@fontsource/orbitron": "^5.2.8",
+    "@fontsource/zen-kaku-gothic-antique": "^5.2.8",
     "@vanilla-extract/css": "^1.18.0",
     "shiki": "^3.22.0",
     "valibot": "^1.2.0"
