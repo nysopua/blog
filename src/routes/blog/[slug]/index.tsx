@@ -1,5 +1,6 @@
 import { component$ } from '@builder.io/qwik';
-import { routeLoader$, type DocumentHead } from '@builder.io/qwik-city';
+import { routeLoader$, type DocumentHead, type StaticGenerateHandler } from '@builder.io/qwik-city';
+import { getPublishedSlugs } from '~/lib/server/ssg';
 import { getPostRepository } from '~/lib/server/notion';
 import { createSlug } from '~/lib/domain/post';
 import { blocksToHtml } from '~/lib/adapters/notion/block-converter';
@@ -46,6 +47,14 @@ const serializePost = (post: Post): SerializedPost => {
 };
 
 export const usePost = routeLoader$(async (event): Promise<SerializedPost | null> => {
+  // Cache for 1 hour, stale-while-revalidate for 1 day
+  event.cacheControl({
+    public: true,
+    maxAge: 3600,
+    sMaxAge: 3600,
+    staleWhileRevalidate: 86400,
+  });
+
   const slug = event.params['slug'];
   const slugResult = createSlug(slug);
 
@@ -155,5 +164,13 @@ export const head: DocumentHead = ({ resolveValue }) => {
         content: post.excerpt || `${post.title} - NYSOPUA.DEV Blog`,
       },
     ],
+  };
+};
+
+export const onStaticGenerate: StaticGenerateHandler = async () => {
+  const slugs = await getPublishedSlugs();
+
+  return {
+    params: slugs.map((slug) => ({ slug })),
   };
 };

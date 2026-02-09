@@ -1,5 +1,5 @@
 import { component$ } from '@builder.io/qwik';
-import type { DocumentHead } from '@builder.io/qwik-city';
+import type { DocumentHead, StaticGenerateHandler } from '@builder.io/qwik-city';
 import { Link } from '@builder.io/qwik-city';
 import { textGlitch, textFlicker, btnNeon, cursor } from '~/styles/patterns.css';
 import * as styles from './index.css';
@@ -43,4 +43,10 @@ export const head: DocumentHead = {
       content: 'tech blog powered by Notion and Qwik.',
     },
   ],
+};
+
+export const onStaticGenerate: StaticGenerateHandler = async () => {
+  return {
+    params: [],
+  };
 };

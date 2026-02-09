@@ -10,6 +10,12 @@ export default extendConfig(baseConfig, () => {
         input: ["src/entry.cloudflare-pages.tsx", "@qwik-city-plan"],
       },
     },
-    plugins: [cloudflarePagesAdapter()],
+    plugins: [
+      cloudflarePagesAdapter({
+        staticGenerate: {
+          origin: process.env['ORIGIN'] ?? 'https://nysopua.dev',
+        },
+      }),
+    ],
   };
 });
