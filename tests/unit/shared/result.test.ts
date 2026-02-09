@@ -11,15 +11,15 @@ import {
   match,
 } from '@/lib/shared/result';
 
-describe('Result型', () => {
+describe('Result type', () => {
   describe('ok / err', () => {
-    it('okは成功値を作成する', () => {
+    it('ok creates a success value', () => {
       const result = ok(42);
       expect(result._tag).toBe('Ok');
       expect(result.value).toBe(42);
     });
 
-    it('errはエラー値を作成する', () => {
+    it('err creates an error value', () => {
       const result = err('error');
       expect(result._tag).toBe('Err');
       expect(result.error).toBe('error');
@@ -27,70 +27,70 @@ describe('Result型', () => {
   });
 
   describe('isOk / isErr', () => {
-    it('isOkはOkでtrue', () => {
+    it('isOk returns true for Ok', () => {
       expect(isOk(ok(1))).toBe(true);
       expect(isOk(err('e'))).toBe(false);
     });
 
-    it('isErrはErrでtrue', () => {
+    it('isErr returns true for Err', () => {
       expect(isErr(err('e'))).toBe(true);
       expect(isErr(ok(1))).toBe(false);
     });
   });
 
   describe('map', () => {
-    it('Okの値を変換する', () => {
+    it('transforms the Ok value', () => {
       const result = map(ok(2), (x) => x * 3);
       expect(result).toEqual(ok(6));
     });
 
-    it('Errはそのまま返す', () => {
+    it('returns Err unchanged', () => {
       const result = map(err('error'), (x: number) => x * 3);
       expect(result).toEqual(err('error'));
     });
   });
 
   describe('flatMap', () => {
-    it('Okの値に関数を適用する', () => {
+    it('applies function to Ok value', () => {
       const result = flatMap(ok(2), (x) => ok(x * 3));
       expect(result).toEqual(ok(6));
     });
 
-    it('関数がErrを返す場合はErrになる', () => {
+    it('becomes Err when function returns Err', () => {
       const result = flatMap(ok(2), () => err('fail'));
       expect(result).toEqual(err('fail'));
     });
 
-    it('Errはそのまま返す', () => {
+    it('returns Err unchanged', () => {
       const result = flatMap(err('error'), (x: number) => ok(x * 3));
       expect(result).toEqual(err('error'));
     });
   });
 
   describe('mapErr', () => {
-    it('Errのエラー値を変換する', () => {
+    it('transforms the Err value', () => {
       const result = mapErr(err('error'), (e) => `wrapped: ${e}`);
       expect(result).toEqual(err('wrapped: error'));
     });
 
-    it('Okはそのまま返す', () => {
+    it('returns Ok unchanged', () => {
       const result = mapErr(ok(42), (e: string) => `wrapped: ${e}`);
       expect(result).toEqual(ok(42));
     });
   });
 
   describe('unwrapOr', () => {
-    it('Okの場合は値を返す', () => {
+    it('returns value for Ok', () => {
       expect(unwrapOr(ok(42), 0)).toBe(42);
     });
 
-    it('Errの場合はデフォルト値を返す', () => {
+    it('returns default value for Err', () => {
       expect(unwrapOr(err('error'), 0)).toBe(0);
     });
   });
 
   describe('match', () => {
-    it('Okの場合はonOkを呼ぶ', () => {
+    it('calls onOk for Ok', () => {
       const result = match(
         ok(42),
         (v) => `value: ${v}`,
@@ -99,7 +99,7 @@ describe('Result型', () => {
       expect(result).toBe('value: 42');
     });
 
-    it('Errの場合はonErrを呼ぶ', () => {
+    it('calls onErr for Err', () => {
       const result = match(
         err('fail'),
         (v) => `value: ${v}`,
