@@ -1,5 +1,5 @@
 import type { Client } from '@notionhq/client';
-import type { QueryDataSourceParameters } from '@notionhq/client/build/src/api-endpoints';
+import type { QueryDatabaseParameters } from '@notionhq/client/build/src/api-endpoints';
 import type { PostRepository, RepositoryError } from '../../ports/post-repository';
 import type { Post, PublishedPost, DraftPost } from '../../domain/post';
 import { createDraftPost, createPublishedPost } from '../../domain/post';
@@ -20,7 +20,7 @@ import {
 
 type NotionRepositoryConfig = {
   client: Client;
-  dataSourceId: string;
+  databaseId: string;
 };
 
 const fetchBlocks = async (
@@ -107,11 +107,11 @@ const withErrorHandling = async <T>(
 export const createNotionPostRepository = (
   config: NotionRepositoryConfig
 ): PostRepository => {
-  const { client, dataSourceId } = config;
+  const { client, databaseId } = config;
 
-  const queryDataSource = async (filter?: QueryDataSourceParameters['filter']) => {
-    const response = await client.dataSources.query({
-      data_source_id: dataSourceId,
+  const queryDatabase = async (filter?: QueryDatabaseParameters['filter']) => {
+    const response = await client.databases.query({
+      database_id: databaseId,
       filter,
       sorts: [{ property: 'PublishedAt', direction: 'descending' }],
     });
@@ -121,7 +121,7 @@ export const createNotionPostRepository = (
   return {
     findBySlug: async (slug: Slug) => {
       const result = await withErrorHandling(async () => {
-        const pages = await queryDataSource({
+        const pages = await queryDatabase({
           property: 'Slug',
           rich_text: { equals: slug },
         });
@@ -136,7 +136,7 @@ export const createNotionPostRepository = (
 
     findAllPublished: async () => {
       const result = await withErrorHandling(async () => {
-        return queryDataSource({
+        return queryDatabase({
           property: 'Status',
           select: { equals: 'Published' },
         });
@@ -156,7 +156,7 @@ export const createNotionPostRepository = (
 
     findAllDrafts: async () => {
       const result = await withErrorHandling(async () => {
-        return queryDataSource({
+        return queryDatabase({
           property: 'Status',
           select: { equals: 'Draft' },
         });

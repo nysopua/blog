@@ -4,7 +4,7 @@ import type { NotionBlock, NotionBlocks, Tag, TagId } from '../../domain/types';
 import type { NonEmptyString } from '../../shared/branded';
 
 export const extractTitle = (page: NotionPage): string =>
-  getTitleText(page, 'Title');
+  getTitleText(page, 'Title') || getTitleText(page, '名前');
 
 export const extractSlug = (page: NotionPage): string =>
   getRichText(page, 'Slug');
