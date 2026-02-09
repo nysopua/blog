@@ -3,7 +3,7 @@ import type {
   BlockObjectResponse,
   PartialPageObjectResponse,
   PartialBlockObjectResponse,
-} from '@notionhq/client/build/src/api-endpoints';
+} from '@notionhq/client';
 
 export type NotionPage = PageObjectResponse;
 export type NotionBlockResponse = BlockObjectResponse;

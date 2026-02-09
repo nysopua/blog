@@ -1,5 +1,4 @@
-import type { Client } from '@notionhq/client';
-import type { QueryDatabaseParameters } from '@notionhq/client/build/src/api-endpoints';
+import type { Client, QueryDataSourceParameters } from '@notionhq/client';
 import type { PostRepository, RepositoryError } from '../../ports/post-repository';
 import type { Post, PublishedPost, DraftPost } from '../../domain/post';
 import { createDraftPost, createPublishedPost } from '../../domain/post';
@@ -109,9 +108,28 @@ export const createNotionPostRepository = (
 ): PostRepository => {
   const { client, databaseId } = config;
 
-  const queryDatabase = async (filter?: QueryDatabaseParameters['filter']) => {
-    const response = await client.databases.query({
-      database_id: databaseId,
+  // Cache for data_source_id (v5 API requires data_source_id instead of database_id)
+  let cachedDataSourceId: string | null = null;
+
+  const getDataSourceId = async (): Promise<string> => {
+    if (cachedDataSourceId) return cachedDataSourceId;
+
+    const database = await client.databases.retrieve({ database_id: databaseId });
+    // In v5 API, database response includes data_sources array
+    const dataSources = (database as { data_sources?: Array<{ id: string }> }).data_sources;
+    if (!dataSources || dataSources.length === 0) {
+      // Fallback: use database_id as data_source_id for single-source databases
+      cachedDataSourceId = databaseId;
+    } else {
+      cachedDataSourceId = dataSources[0].id;
+    }
+    return cachedDataSourceId;
+  };
+
+  const queryDatabase = async (filter?: QueryDataSourceParameters['filter']) => {
+    const dataSourceId = await getDataSourceId();
+    const response = await client.dataSources.query({
+      data_source_id: dataSourceId,
       filter,
       sorts: [{ property: 'PublishedAt', direction: 'descending' }],
     });
