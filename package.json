@@ -1,6 +1,6 @@
 {
-  "name": "cyberpunk-blog",
-  "description": "Notion + Qwik City blog with cyberpunk design",
+  "name": "blog",
+  "description": "blog",
   "engines": {
     "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
   },
@@ -32,6 +32,7 @@
     "@notionhq/client": "^2.2.15",
     "@testing-library/dom": "^10.4.1",
     "@types/node": "20.19.0",
+    "@vanilla-extract/vite-plugin": "^5.1.4",
     "eslint": "^9.39.2",
     "eslint-plugin-qwik": "2.0.0-beta.21",
     "oxlint": "^1.43.0",
@@ -45,6 +46,7 @@
     "wrangler": "^3.114.17"
   },
   "dependencies": {
+    "@vanilla-extract/css": "^1.18.0",
     "valibot": "^1.2.0"
   }
 }
