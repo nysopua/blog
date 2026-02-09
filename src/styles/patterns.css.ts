@@ -41,6 +41,11 @@ export const pulseKeyframes = keyframes({
   '50%': { opacity: 0.5 },
 });
 
+export const slideKeyframes = keyframes({
+  '0%': { transform: 'translateX(-100%)' },
+  '100%': { transform: 'translateX(100vw)' },
+});
+
 export const neonPulseKeyframes = keyframes({
   '0%, 100%': {
     textShadow: glows.cyan,
@@ -208,6 +213,18 @@ export const dotOnline = style({
   borderRadius: '50%',
   boxShadow: `0 0 6px ${colors.neonGreen}`,
   animation: `${pulseKeyframes} 2s ease-in-out infinite`,
+});
+
+export const loading = style({
+  position: 'fixed',
+  top: layout.headerHeight,
+  left: 0,
+  width: '30%',
+  height: '2px',
+  background: `linear-gradient(90deg, transparent, ${colors.neonCyan}, transparent)`,
+  boxShadow: `0 0 10px ${colors.neonCyan}, 0 0 20px ${colors.neonCyan}`,
+  animation: `${slideKeyframes} 1.2s ease-in-out infinite`,
+  zIndex: zIndex.modal,
 });
 
 // =============================================================================
