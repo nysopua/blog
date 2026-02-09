@@ -40,5 +40,8 @@
     "vite-tsconfig-paths": "^4.2.1",
     "vitest": "^4.0.18",
     "wrangler": "^3.114.17"
+  },
+  "dependencies": {
+    "valibot": "^1.2.0"
   }
 }
