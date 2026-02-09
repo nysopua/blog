@@ -5,9 +5,8 @@ import {
   isDraft,
   isPublished,
   getDisplayDate,
-  type DraftPost,
-  type PublishedPost,
 } from '@/lib/domain/post';
+import { createTestDraftPost, createTestPublishedPost } from '../../helpers/fixtures';
 
 describe('createDraftPost', () => {
   const validInput = {
@@ -89,26 +88,8 @@ describe('createPublishedPost', () => {
 });
 
 describe('type guards', () => {
-  const draftPost: DraftPost = {
-    _tag: 'Draft',
-    id: 'post-1' as any,
-    title: 'Draft' as any,
-    slug: 'draft' as any,
-    content: [],
-    tags: [],
-    createdAt: new Date(),
-  };
-
-  const publishedPost: PublishedPost = {
-    _tag: 'Published',
-    id: 'post-2' as any,
-    title: 'Published' as any,
-    slug: 'published' as any,
-    content: [],
-    tags: [],
-    excerpt: '',
-    publishedAt: new Date(),
-  };
+  const draftPost = createTestDraftPost({ id: 'post-1' });
+  const publishedPost = createTestPublishedPost({ id: 'post-2' });
 
   it('isDraft returns true for draft posts', () => {
     expect(isDraft(draftPost)).toBe(true);
@@ -124,30 +105,13 @@ describe('type guards', () => {
 describe('getDisplayDate', () => {
   it('returns createdAt for draft posts', () => {
     const createdAt = new Date('2024-01-01');
-    const draft: DraftPost = {
-      _tag: 'Draft',
-      id: 'post-1' as any,
-      title: 'Draft' as any,
-      slug: 'draft' as any,
-      content: [],
-      tags: [],
-      createdAt,
-    };
+    const draft = createTestDraftPost({ createdAt });
     expect(getDisplayDate(draft)).toBe(createdAt);
   });
 
   it('returns publishedAt for published posts', () => {
     const publishedAt = new Date('2024-01-15');
-    const published: PublishedPost = {
-      _tag: 'Published',
-      id: 'post-2' as any,
-      title: 'Published' as any,
-      slug: 'published' as any,
-      content: [],
-      tags: [],
-      excerpt: '',
-      publishedAt,
-    };
+    const published = createTestPublishedPost({ publishedAt });
     expect(getDisplayDate(published)).toBe(publishedAt);
   });
 });

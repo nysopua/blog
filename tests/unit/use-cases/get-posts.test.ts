@@ -2,29 +2,21 @@ import { describe, it, expect } from 'vitest';
 import { createGetPublishedPostsUseCase } from '@/lib/use-cases/get-published-posts';
 import { createGetPostBySlugUseCase } from '@/lib/use-cases/get-post-by-slug';
 import { createFakePostRepository } from '../../doubles/fake-post-repository';
-import type { PublishedPost, DraftPost } from '@/lib/domain/post';
+import { createTestDraftPost, createTestPublishedPost } from '../../helpers/fixtures';
 
 describe('GetPublishedPostsUseCase', () => {
-  const publishedPost: PublishedPost = {
-    _tag: 'Published',
-    id: 'post-1' as any,
-    title: 'Published Post' as any,
-    slug: 'published-post' as any,
-    content: [],
-    tags: [],
+  const publishedPost = createTestPublishedPost({
+    id: 'post-1',
+    title: 'Published Post',
+    slug: 'published-post',
     excerpt: 'Test excerpt',
-    publishedAt: new Date('2024-01-15'),
-  };
+  });
 
-  const draftPost: DraftPost = {
-    _tag: 'Draft',
-    id: 'post-2' as any,
-    title: 'Draft Post' as any,
-    slug: 'draft-post' as any,
-    content: [],
-    tags: [],
-    createdAt: new Date('2024-01-10'),
-  };
+  const draftPost = createTestDraftPost({
+    id: 'post-2',
+    title: 'Draft Post',
+    slug: 'draft-post',
+  });
 
   it('returns only published posts', async () => {
     const repository = createFakePostRepository([publishedPost, draftPost]);
@@ -53,16 +45,12 @@ describe('GetPublishedPostsUseCase', () => {
 });
 
 describe('GetPostBySlugUseCase', () => {
-  const publishedPost: PublishedPost = {
-    _tag: 'Published',
-    id: 'post-1' as any,
-    title: 'Test Post' as any,
-    slug: 'test-post' as any,
-    content: [],
-    tags: [],
+  const publishedPost = createTestPublishedPost({
+    id: 'post-1',
+    title: 'Test Post',
+    slug: 'test-post',
     excerpt: 'Test',
-    publishedAt: new Date('2024-01-15'),
-  };
+  });
 
   it('retrieves post by existing slug', async () => {
     const repository = createFakePostRepository([publishedPost]);
