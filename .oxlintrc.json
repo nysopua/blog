@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript"],
+  "rules": {
+    "no-explicit-any": "error",
+    "no-unsafe-argument": "error",
+    "no-unsafe-assignment": "error",
+    "no-unsafe-call": "error",
+    "no-unsafe-member-access": "error",
+    "no-unsafe-return": "error",
+
+    "no-var": "error",
+    "prefer-const": "error",
+    "no-param-reassign": "error",
+
+    "no-extraneous-class": "error",
+    "prefer-function-type": "error"
+  }
+}
