@@ -12,7 +12,7 @@ const createBlock = (blockType: string, content: BlockContent): NotionBlocks[num
 });
 
 describe('blocksToHtml', () => {
-  it('converts paragraph to <p>', () => {
+  it('converts paragraph to <p>', async () => {
     const blocks: NotionBlocks = [
       createBlock('paragraph', {
         paragraph: {
@@ -20,10 +20,10 @@ describe('blocksToHtml', () => {
         },
       }),
     ];
-    expect(blocksToHtml(blocks)).toBe('<p>Hello world</p>');
+    expect(await blocksToHtml(blocks)).toBe('<p>Hello world</p>');
   });
 
-  it('converts heading_1 to <h1>', () => {
+  it('converts heading_1 to <h1>', async () => {
     const blocks: NotionBlocks = [
       createBlock('heading_1', {
         heading_1: {
@@ -31,10 +31,10 @@ describe('blocksToHtml', () => {
         },
       }),
     ];
-    expect(blocksToHtml(blocks)).toBe('<h1>Title</h1>');
+    expect(await blocksToHtml(blocks)).toBe('<h1>Title</h1>');
   });
 
-  it('converts heading_2 to <h2>', () => {
+  it('converts heading_2 to <h2>', async () => {
     const blocks: NotionBlocks = [
       createBlock('heading_2', {
         heading_2: {
@@ -42,10 +42,10 @@ describe('blocksToHtml', () => {
         },
       }),
     ];
-    expect(blocksToHtml(blocks)).toBe('<h2>Subtitle</h2>');
+    expect(await blocksToHtml(blocks)).toBe('<h2>Subtitle</h2>');
   });
 
-  it('converts code block with language', () => {
+  it('converts code block with syntax highlighting', async () => {
     const blocks: NotionBlocks = [
       createBlock('code', {
         code: {
@@ -54,10 +54,14 @@ describe('blocksToHtml', () => {
         },
       }),
     ];
-    expect(blocksToHtml(blocks)).toBe('<pre><code class="language-typescript">const x = 1;</code></pre>');
+    const result = await blocksToHtml(blocks);
+    // Shiki wraps code in <pre> with class and style attributes
+    expect(result).toContain('<pre');
+    expect(result).toContain('const');
+    expect(result).toContain('</pre>');
   });
 
-  it('converts quote to <blockquote>', () => {
+  it('converts quote to <blockquote>', async () => {
     const blocks: NotionBlocks = [
       createBlock('quote', {
         quote: {
@@ -65,15 +69,15 @@ describe('blocksToHtml', () => {
         },
       }),
     ];
-    expect(blocksToHtml(blocks)).toBe('<blockquote>A quote</blockquote>');
+    expect(await blocksToHtml(blocks)).toBe('<blockquote>A quote</blockquote>');
   });
 
-  it('converts divider to <hr>', () => {
+  it('converts divider to <hr>', async () => {
     const blocks: NotionBlocks = [createBlock('divider', {})];
-    expect(blocksToHtml(blocks)).toBe('<hr />');
+    expect(await blocksToHtml(blocks)).toBe('<hr />');
   });
 
-  it('applies bold annotation', () => {
+  it('applies bold annotation', async () => {
     const blocks: NotionBlocks = [
       createBlock('paragraph', {
         paragraph: {
@@ -81,10 +85,10 @@ describe('blocksToHtml', () => {
         },
       }),
     ];
-    expect(blocksToHtml(blocks)).toBe('<p><strong>bold</strong></p>');
+    expect(await blocksToHtml(blocks)).toBe('<p><strong>bold</strong></p>');
   });
 
-  it('applies italic annotation', () => {
+  it('applies italic annotation', async () => {
     const blocks: NotionBlocks = [
       createBlock('paragraph', {
         paragraph: {
@@ -92,10 +96,10 @@ describe('blocksToHtml', () => {
         },
       }),
     ];
-    expect(blocksToHtml(blocks)).toBe('<p><em>italic</em></p>');
+    expect(await blocksToHtml(blocks)).toBe('<p><em>italic</em></p>');
   });
 
-  it('applies code annotation', () => {
+  it('applies code annotation', async () => {
     const blocks: NotionBlocks = [
       createBlock('paragraph', {
         paragraph: {
@@ -103,10 +107,10 @@ describe('blocksToHtml', () => {
         },
       }),
     ];
-    expect(blocksToHtml(blocks)).toBe('<p><code>code</code></p>');
+    expect(await blocksToHtml(blocks)).toBe('<p><code>code</code></p>');
   });
 
-  it('escapes HTML in text', () => {
+  it('escapes HTML in text', async () => {
     const blocks: NotionBlocks = [
       createBlock('paragraph', {
         paragraph: {
@@ -114,10 +118,10 @@ describe('blocksToHtml', () => {
         },
       }),
     ];
-    expect(blocksToHtml(blocks)).toBe('<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>');
+    expect(await blocksToHtml(blocks)).toBe('<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>');
   });
 
-  it('renders links', () => {
+  it('renders links', async () => {
     const blocks: NotionBlocks = [
       createBlock('paragraph', {
         paragraph: {
@@ -130,6 +134,6 @@ describe('blocksToHtml', () => {
         },
       }),
     ];
-    expect(blocksToHtml(blocks)).toBe('<p><a href="https://example.com">click here</a></p>');
+    expect(await blocksToHtml(blocks)).toBe('<p><a href="https://example.com">click here</a></p>');
   });
 });

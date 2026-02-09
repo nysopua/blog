@@ -20,13 +20,14 @@ type SerializedPost = {
   createdAt?: string;
 };
 
-const serializePost = (post: Post): SerializedPost => {
+const serializePost = async (post: Post): Promise<SerializedPost> => {
+  const content = await blocksToHtml(post.content);
   const base = {
     _tag: post._tag,
     id: post.id,
     title: post.title,
     slug: post.slug,
-    content: blocksToHtml(post.content),
+    content,
     tags: post.tags.map((t) => ({ id: t.id, name: t.name, color: t.color })),
   };
 
@@ -82,7 +83,7 @@ export const usePost = routeLoader$(async (event): Promise<SerializedPost | null
     return null;
   }
 
-  return serializePost(result.value);
+  return await serializePost(result.value);
 });
 
 export default component$(() => {

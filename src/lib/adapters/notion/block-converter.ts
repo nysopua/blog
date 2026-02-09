@@ -1,5 +1,25 @@
 import * as v from 'valibot';
+import { createHighlighter, type Highlighter } from 'shiki';
 import type { NotionBlock, NotionBlocks } from '../../domain/types';
+
+// Singleton highlighter instance
+let highlighter: Highlighter | null = null;
+
+const getHighlighter = async (): Promise<Highlighter> => {
+  if (!highlighter) {
+    highlighter = await createHighlighter({
+      themes: ['github-dark'],
+      langs: [
+        'typescript',
+        'javascript',
+        'tsx',
+        'jsx',
+        'json',
+      ],
+    });
+  }
+  return highlighter;
+};
 
 const RichTextItemSchema = v.object({
   plain_text: v.string(),
@@ -160,9 +180,11 @@ const getBlockContent = (block: unknown): string => {
   }
 
   if (v.is(CodeSchema, block)) {
-    const lang = block.code.language ?? '';
-    const code = escapeHtml(block.code.rich_text.map((t) => t.plain_text).join(''));
-    return `<pre><code class="language-${lang}">${code}</code></pre>`;
+    // Code blocks handled separately in async function
+    return `__CODE_BLOCK__${JSON.stringify({
+      lang: block.code.language ?? 'text',
+      code: block.code.rich_text.map((t) => t.plain_text).join(''),
+    })}__END_CODE_BLOCK__`;
   }
 
   if (v.is(DividerSchema, block)) {
@@ -198,13 +220,72 @@ const wrapListItems = (html: string): string =>
     .replace(/(<li>.*?<\/li>\n?)+/g, (match) => `<ul>${match}</ul>`)
     .replace(/<\/ul>\n?<ul>/g, '');
 
-export const blocksToHtml = (blocks: NotionBlocks): string => {
+// Map Notion language names to shiki language IDs
+const normalizeLanguage = (lang: string): string => {
+  const langMap: Record<string, string> = {
+    'plain text': 'text',
+    'typescript': 'typescript',
+    'javascript': 'javascript',
+    'tsx': 'tsx',
+    'jsx': 'jsx',
+    'json': 'json',
+    'html': 'html',
+    'css': 'css',
+    'bash': 'bash',
+    'shell': 'shell',
+    'sh': 'bash',
+    'zsh': 'bash',
+    'markdown': 'markdown',
+    'md': 'markdown',
+    'yaml': 'yaml',
+    'yml': 'yaml',
+    'python': 'python',
+    'py': 'python',
+    'rust': 'rust',
+    'rs': 'rust',
+    'go': 'go',
+    'golang': 'go',
+    'sql': 'sql',
+  };
+  return langMap[lang.toLowerCase()] ?? 'text';
+};
+
+const processCodeBlocks = async (html: string): Promise<string> => {
+  const codeBlockRegex = /__CODE_BLOCK__(.*?)__END_CODE_BLOCK__/g;
+  const matches = [...html.matchAll(codeBlockRegex)];
+
+  if (matches.length === 0) return html;
+
+  const hl = await getHighlighter();
+  let result = html;
+
+  for (const match of matches) {
+    const { lang, code } = JSON.parse(match[1]) as { lang: string; code: string };
+    const normalizedLang = normalizeLanguage(lang);
+
+    // Check if language is loaded, fallback to text if not
+    const loadedLangs = hl.getLoadedLanguages();
+    const langToUse = loadedLangs.includes(normalizedLang) ? normalizedLang : 'text';
+
+    const highlighted = hl.codeToHtml(code, {
+      lang: langToUse,
+      theme: 'github-dark',
+    });
+
+    result = result.replace(match[0], highlighted);
+  }
+
+  return result;
+};
+
+export const blocksToHtml = async (blocks: NotionBlocks): Promise<string> => {
   const html = blocks
     .map((block) => getBlockContent(block.content))
     .filter(Boolean)
     .join('\n');
 
-  return wrapListItems(html);
+  const withCodeHighlighting = await processCodeBlocks(html);
+  return wrapListItems(withCodeHighlighting);
 };
 
 export const convertNotionBlock = (block: NotionBlock): string =>
