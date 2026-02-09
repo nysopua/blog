@@ -53,11 +53,11 @@ export const space = {
 } as const;
 
 // Typography (using Fontsource variable fonts for performance)
-// Japanese: Zen Kaku Gothic Antique (retro-futuristic gothic)
+// Japanese: System fonts (Hiragino for macOS, Yu Gothic for Windows)
 export const fonts = {
   mono: "'JetBrains Mono Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace",
-  display: "'Orbitron', 'Zen Kaku Gothic Antique', 'Inter Variable', 'Inter', sans-serif",
-  body: "'Inter Variable', 'Inter', 'Zen Kaku Gothic Antique', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  display: "'Orbitron', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif",
+  body: "'Inter Variable', 'Inter', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif",
 } as const;
 
 export const fontSizes = {

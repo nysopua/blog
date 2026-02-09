@@ -17,9 +17,6 @@ importers:
       '@fontsource/orbitron':
         specifier: ^5.2.8
         version: 5.2.8
-      '@fontsource/zen-kaku-gothic-antique':
-        specifier: ^5.2.8
-        version: 5.2.8
       '@vanilla-extract/css':
         specifier: ^1.18.0
         version: 1.18.0
@@ -580,9 +577,6 @@ packages:
 
   '@fontsource/orbitron@5.2.8':
     resolution: {integrity: sha512-ruzrDl5vnqNykk5DZWY0Ezj4aeFZSbCnwJTc/98ojNJHSsHhlhT2r7rwQrA5sptmF8JtB8TQTAvlfRvcV28RPw==}
-
-  '@fontsource/zen-kaku-gothic-antique@5.2.8':
-    resolution: {integrity: sha512-vb1wF/JVODSLeTKMgwEBwkFozvdDkA8juIUyIVnyqCo7tStN7Q3cNpHqDmNo7uyvxbA5lptHy01oXe0P2WopNQ==}
 
   '@humanfs/core@0.19.1':
     resolution: {integrity: sha512-5DyQ4+1JEUzejeK1JGICcideyfUbGixgS9jNgex5nqkW+cY7WZhxBigmieN5Qnw9ZosSNVC9KQKyb+GUaGyKUA==}
@@ -3557,8 +3551,6 @@ snapshots:
   '@fontsource-variable/jetbrains-mono@5.2.8': {}
 
   '@fontsource/orbitron@5.2.8': {}
-
-  '@fontsource/zen-kaku-gothic-antique@5.2.8': {}
 
   '@humanfs/core@0.19.1': {}
 
