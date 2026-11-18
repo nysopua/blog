@@ -11,10 +11,12 @@
     "check:contrast": "node scripts/check-contrast.ts",
     "lint": "oxlint src scripts",
     "deploy": "wrangler pages deploy dist",
-    "check:js-budget": "node scripts/check-js-budget.ts"
+    "check:js-budget": "node scripts/check-js-budget.ts",
+    "check:lighthouse": "lhci autorun"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@lhci/cli": "0.16.1",
     "@types/node": "^25.2.2",
     "oxlint": "^1.43.0",
     "typescript": "^5.9.3",
