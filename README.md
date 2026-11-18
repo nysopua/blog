@@ -20,7 +20,7 @@ pnpm check:lighthouse   # lighthouserc.json の 3 ページを Lighthouse で 3 
 
 ## CI
 
-`.github/workflows/ci.yml` は push と pull request のたびに、`notes` を `./notes` に checkout して上のコマンドを順に実行する。予算は全ページ 0 バイトが既定で、JS を足すページには `scripts/js-budget.ts` に上限と理由を書く。`main` への push では、すべてのチェックが通った `dist/` を Cloudflare Pages の `nysopua-dev` プロジェクトにデプロイする。
+`.github/workflows/ci.yml` は push と pull request のたびに、`notes` を `./notes` に checkout して上のコマンドを順に実行する。予算は全ページ 0 バイトが既定で、JS を足すページには `scripts/js-budget.ts` に上限と理由を書く。`main` への push では、すべてのチェックが通った `dist/` を Cloudflare Pages の `nysopua-blog` プロジェクトにデプロイする。
 
 リポジトリに必要な secrets:
 
