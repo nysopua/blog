@@ -1,8 +1,6 @@
 # Build
 /dist
-/lib
-/lib-types
-/server
+.astro
 
 # Development
 node_modules
@@ -13,7 +11,6 @@ node_modules
 # Cache
 .cache
 .mf
-.rollup.cache
 tsconfig.tsbuildinfo
 
 # Logs
@@ -27,8 +24,6 @@ lerna-debug.log*
 
 # Editor
 .vscode/*
-!.vscode/launch.json
-!.vscode/*.code-snippets
 
 .idea
 .DS_Store

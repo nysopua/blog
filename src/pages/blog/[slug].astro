@@ -1,0 +1,31 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { formatDate, getPublishedNotes, summarize, type Note } from '../../lib/notes';
+
+export async function getStaticPaths() {
+  const notes = await getPublishedNotes();
+  return notes.map((note) => ({ params: { slug: note.id }, props: { note } }));
+}
+
+interface Props {
+  note: Note;
+}
+
+const { note } = Astro.props;
+const { Content } = await render(note);
+---
+
+<Base title={`${note.data.title} | NYSOPUA.DEV`} description={summarize(note)}>
+  <article>
+    <header>
+      <h1>{note.data.title}</h1>
+      <p><time datetime={note.data.date.toISOString()}>{formatDate(note.data.date)}</time></p>
+      <ul>
+        {note.data.tags.map((tag) => <li>{tag}</li>)}
+      </ul>
+    </header>
+    <Content />
+  </article>
+  <p><a href="/blog/">Back to Blog</a></p>
+</Base>

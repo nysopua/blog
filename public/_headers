@@ -1,8 +1,5 @@
-# Set cache headers for all static assets
-/build/*
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/*
+# Astro writes hashed CSS and fonts to /_astro/
+/_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
 # Security headers
