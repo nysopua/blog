@@ -21,4 +21,6 @@ export const fontFaceCss = faces
   )
   .join('');
 
-export const fontUrls = { inter, jetbrainsMono, orbitron700 } as const;
+// Lighthouse names Orbitron 700 text as the LCP element on /blog/ (the h1) and
+// on articles (the header logo), so it is the one font worth preloading.
+export const lcpFontUrl = orbitron700;

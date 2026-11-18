@@ -10,6 +10,9 @@ import theme from './src/styles/shiki-theme.json';
 
 export default defineConfig({
   site: 'https://nysopua.dev',
+  // Lighthouse mobile: inlining drops the render-blocking CSS requests and
+  // takes the article's simulated LCP from 1.65 s to 1.50 s.
+  build: { inlineStylesheets: 'always' },
   markdown: {
     processor: satteri({ hastPlugins: [scrollableTables] }),
     shikiConfig: {
