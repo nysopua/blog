@@ -1,0 +1,60 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer>
+  <div class="container inner">
+    <p><span class="prompt" aria-hidden="true">&gt;</span> {year} NYSOPUA.DEV</p>
+    <p class="status"><span class="dot" aria-hidden="true"></span>System online</p>
+  </div>
+</footer>
+
+<style>
+  footer {
+    padding-block: var(--space-lg);
+    background: var(--color-bg-raised);
+    border-top: 1px solid rgb(0 255 249 / 0.1);
+  }
+
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-lg);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  p {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .prompt {
+    color: var(--color-cyan);
+  }
+
+  .status {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: center;
+    letter-spacing: 0.05em;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    background: var(--color-green);
+    border-radius: 50%;
+    box-shadow: var(--glow-green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+</style>

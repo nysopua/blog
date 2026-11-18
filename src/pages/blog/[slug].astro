@@ -1,5 +1,7 @@
 ---
 import { render } from 'astro:content';
+import ButtonLink from '../../components/ButtonLink.astro';
+import TagList from '../../components/TagList.astro';
 import Base from '../../layouts/Base.astro';
 import { formatDate, getPublishedNotes, summarize, type Note } from '../../lib/notes';
 
@@ -17,15 +19,66 @@ const { Content } = await render(note);
 ---
 
 <Base title={`${note.data.title} | NYSOPUA.DEV`} description={summarize(note)}>
-  <article>
+  <article class="container">
     <header>
+      <div class="meta">
+        <time datetime={note.data.date.toISOString()}>{formatDate(note.data.date)}</time>
+        <TagList tags={note.data.tags} />
+      </div>
       <h1>{note.data.title}</h1>
-      <p><time datetime={note.data.date.toISOString()}>{formatDate(note.data.date)}</time></p>
-      <ul>
-        {note.data.tags.map((tag) => <li>{tag}</li>)}
-      </ul>
     </header>
-    <Content />
+    <div class="prose">
+      <Content />
+    </div>
+    <footer>
+      <ButtonLink href="/blog/"><span class="arrow" aria-hidden="true">&lt;</span> Back to Blog</ButtonLink>
+    </footer>
   </article>
-  <p><a href="/blog/">Back to Blog</a></p>
 </Base>
+
+<style>
+  article {
+    max-width: var(--container-narrow);
+    padding-top: var(--space-xl);
+  }
+
+  header {
+    margin-bottom: var(--space-3xl);
+    text-align: center;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-md);
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--space-lg);
+  }
+
+  time {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted);
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, 1.2rem + 2.4vw, var(--text-4xl));
+    line-height: 1.35;
+  }
+
+  footer {
+    padding-top: var(--space-xl);
+    margin-top: var(--space-3xl);
+    border-top: 1px solid var(--color-bg-inset);
+  }
+
+  .arrow {
+    transition: transform var(--transition-fast);
+  }
+
+  footer :global(a:hover) .arrow {
+    transform: translateX(-4px);
+  }
+</style>
