@@ -1,35 +1,208 @@
+:root {
+  color-scheme: dark;
+
+  --color-bg: #0a0a0f;
+  --color-bg-raised: #12121a;
+  --color-bg-inset: #1a1a25;
+  --color-cyan: #00fff9;
+  --color-magenta: #ff00ff;
+  --color-yellow: #ffff00;
+  --color-pink: #ff2a6d;
+  --color-green: #05ffa1;
+  --color-text: #e0e0e0;
+  --color-text-secondary: #a0a0b0;
+  --color-text-muted: #8a8a99;
+  --color-line: rgb(0 255 249 / 0.2);
+
+  /* Opaque so scripts/check-contrast.ts can check the shiki theme against them. */
+  --code-bg: #12121a;
+  --code-line-highlight: #11252c;
+  --code-line-add: #112a28;
+  --code-line-remove: #2e1524;
+
+  --font-display: 'Orbitron', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+  --font-body:
+    'Inter Variable', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'BIZ UDPGothic', 'Meiryo',
+    sans-serif;
+  --font-mono:
+    'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', 'Hiragino Sans', monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.5rem;
+  --text-5xl: 3rem;
+
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+
+  --scanlines: repeating-linear-gradient(0deg, transparent 0 2px, rgb(0 0 0 / 0.12) 2px 4px);
+  --grid-lines:
+    linear-gradient(rgb(0 255 249 / 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(0 255 249 / 0.03) 1px, transparent 1px);
+
+  --glow-cyan: 0 0 10px var(--color-cyan), 0 0 20px var(--color-cyan), 0 0 40px var(--color-cyan);
+  --glow-magenta: 0 0 10px var(--color-magenta), 0 0 20px var(--color-magenta);
+  --glow-green: 0 0 6px var(--color-green);
+
+  --container-max: 1200px;
+  --container-narrow: 800px;
+  --header-height: 64px;
+  --gutter: var(--space-lg);
+  --radius-sm: 2px;
+  --transition-fast: 150ms ease;
+  --transition-normal: 300ms ease;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-size-adjust: 100%;
+}
+
 body {
-  max-width: 42rem;
-  margin: 0 auto;
-  padding: 1rem;
-  font-family: 'Inter Variable', 'Inter', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
-  line-height: 1.7;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--color-text);
+  /* Scanlines are painted under content, never over it, so they cannot dim text. */
+  background: var(--scanlines), var(--grid-lines), var(--color-bg);
+  background-size:
+    auto,
+    50px 50px,
+    50px 50px;
+}
+
+main {
+  flex: 1;
+  padding-block: var(--space-2xl);
 }
 
 h1,
 h2,
 h3,
-h4 {
-  font-family: 'Orbitron', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+h4,
+h5,
+h6 {
+  font-weight: 700;
   line-height: 1.3;
+  /* Break Japanese headings between phrases (Chromium only; others keep normal breaking). */
+  word-break: auto-phrase;
+  text-wrap: balance;
+  font-feature-settings: 'palt';
+  letter-spacing: 0.02em;
+}
+
+a {
+  color: var(--color-cyan);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--color-magenta);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 2px;
 }
 
 code,
+kbd,
+samp,
 pre {
-  font-family: 'JetBrains Mono Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  font-family: var(--font-mono);
 }
 
-pre {
-  padding: 1rem;
-  overflow-x: auto;
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
-table {
-  border-collapse: collapse;
+::selection {
+  color: var(--color-bg);
+  background: var(--color-magenta);
 }
 
-th,
-td {
-  padding: 0.25rem 0.5rem;
-  border: 1px solid;
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-raised);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-bg-inset);
+  border-radius: var(--radius-sm);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-cyan);
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Shared by the header logo and the home page title. */
+@keyframes glitch {
+  0%,
+  90%,
+  100% {
+    transform: translate(0);
+  }
+  92% {
+    transform: translate(-2px, 1px);
+  }
+  94% {
+    transform: translate(2px, -1px);
+  }
+  96% {
+    transform: translate(-1px, 2px);
+  }
+  98% {
+    transform: translate(1px, -2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

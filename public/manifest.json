@@ -4,6 +4,7 @@
   "short_name": "NYSOPUA.DEV",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#fff",
+  "background_color": "#0a0a0f",
+  "theme_color": "#0a0a0f",
   "description": "Tech blog by nysopua."
 }

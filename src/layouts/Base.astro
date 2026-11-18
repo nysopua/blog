@@ -1,9 +1,7 @@
 ---
-import '@fontsource-variable/inter';
-import '@fontsource-variable/jetbrains-mono';
-import '@fontsource/orbitron/500.css';
-import '@fontsource/orbitron/700.css';
-import '@fontsource/orbitron/900.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { fontFaceCss, lcpFontUrl } from '../styles/fonts';
 import '../styles/global.css';
 
 interface Props {
@@ -21,17 +19,18 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#0a0a0f" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.json" />
+    <link rel="preload" href={lcpFontUrl} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fontFaceCss}></style>
   </head>
   <body>
-    <header>
-      <a href="/">NYSOPUA.DEV</a>
-      <nav><a href="/blog/">Blog</a></nav>
-    </header>
+    <Header />
     <main>
       <slot />
     </main>
+    <Footer />
   </body>
 </html>

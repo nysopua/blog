@@ -1,0 +1,104 @@
+/* Code blocks rendered by shiki with src/lib/markdown.ts and @shikijs/transformers. */
+
+figure.code {
+  background: var(--code-bg);
+  border: 1px solid var(--color-bg-inset);
+  border-left: 3px solid var(--color-green);
+}
+
+figure.code figcaption {
+  display: flex;
+  gap: var(--space-md);
+  justify-content: space-between;
+  padding: var(--space-xs) var(--space-lg);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.8;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-bg-inset);
+}
+
+figure.code .title {
+  overflow: hidden;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+figure.code .lang {
+  margin-left: auto;
+  text-transform: uppercase;
+}
+
+figure.code pre {
+  padding-block: var(--space-md);
+  overflow-x: auto;
+  font-size: var(--text-sm);
+  font-variant-ligatures: none;
+  line-height: 1.7;
+  tab-size: 2;
+}
+
+figure.code pre:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Lines span the full scroll width so highlight and diff backgrounds reach the edge. */
+figure.code code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+}
+
+figure.code .line {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  min-height: 1lh;
+  padding-inline: var(--space-lg);
+  vertical-align: top;
+}
+
+figure.code .line.highlighted {
+  background: var(--code-line-highlight);
+  box-shadow: inset 3px 0 var(--color-cyan);
+}
+
+figure.code .line.diff::before {
+  position: absolute;
+  left: var(--space-sm);
+}
+
+figure.code .line.add {
+  background: var(--code-line-add);
+}
+
+figure.code .line.add::before {
+  color: var(--color-green);
+  content: '+';
+}
+
+figure.code .line.remove {
+  background: var(--code-line-remove);
+}
+
+figure.code .line.remove::before {
+  color: var(--color-pink);
+  content: '-';
+}
+
+@media (max-width: 480px) {
+  figure.code pre {
+    font-size: 0.8125rem;
+  }
+
+  figure.code figcaption,
+  figure.code .line {
+    padding-inline: var(--space-md);
+  }
+
+  figure.code .line.diff::before {
+    left: var(--space-xs);
+  }
+}

@@ -1,0 +1,79 @@
+---
+const inBlog = Astro.url.pathname.startsWith('/blog/');
+---
+
+<header>
+  <div class="container inner">
+    <a href="/" class="logo">NYSOPUA.DEV</a>
+    <nav aria-label="サイト">
+      <a href="/blog/" class="nav-link" aria-current={inBlog ? 'page' : undefined}>Blog</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    height: var(--header-height);
+    background: rgb(10 10 15 / 0.95);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+  }
+
+  .logo {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--color-cyan);
+    text-shadow: var(--glow-cyan);
+    animation: glitch 3s infinite;
+  }
+
+  .logo:hover {
+    color: var(--color-cyan);
+  }
+
+  .nav-link {
+    padding: var(--space-sm) var(--space-md);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    border: 1px solid transparent;
+    transition:
+      color var(--transition-fast),
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .nav-link:hover,
+  .nav-link[aria-current='page'] {
+    color: var(--color-cyan);
+  }
+
+  .nav-link:hover {
+    border-color: var(--color-cyan);
+    box-shadow: 0 0 10px rgb(0 255 249 / 0.3);
+  }
+
+  @media (max-width: 400px) {
+    .logo {
+      font-size: var(--text-xl);
+    }
+
+    .nav-link {
+      padding-inline: var(--space-sm);
+    }
+  }
+</style>
