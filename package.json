@@ -31,11 +31,17 @@
     "@builder.io/qwik-city": "^1.19.0",
     "@notionhq/client": "^5.9.0",
     "@testing-library/dom": "^10.4.1",
+    "@types/mdast": "^4.0.4",
     "@types/node": "^25.2.2",
     "@vanilla-extract/vite-plugin": "^5.1.4",
     "eslint": "^9.39.2",
     "eslint-plugin-qwik": "2.0.0-beta.21",
+    "mdast-util-from-markdown": "2.0.2",
+    "mdast-util-gfm": "^3.1.0",
+    "mdast-util-to-markdown": "2.1.2",
+    "micromark-extension-gfm": "^3.0.0",
     "oxlint": "^1.43.0",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.54.0",
     "typescript-plugin-css-modules": "^5.2.0",
@@ -43,7 +49,8 @@
     "vite": "^7.3.1",
     "vite-tsconfig-paths": "^6.1.0",
     "vitest": "^4.0.18",
-    "wrangler": "^4.63.0"
+    "wrangler": "^4.63.0",
+    "yaml": "^2.9.1"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",
