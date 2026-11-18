@@ -10,7 +10,8 @@
     "check:boundary": "node scripts/check-notes-boundary.ts",
     "check:contrast": "node scripts/check-contrast.ts",
     "lint": "oxlint src scripts",
-    "deploy": "wrangler pages deploy dist"
+    "deploy": "wrangler pages deploy dist",
+    "check:js-budget": "node scripts/check-js-budget.ts"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
