@@ -14,6 +14,12 @@
   --color-text-muted: #8a8a99;
   --color-line: rgb(0 255 249 / 0.2);
 
+  /* Opaque so scripts/check-contrast.ts can check the shiki theme against them. */
+  --code-bg: #12121a;
+  --code-line-highlight: #11252c;
+  --code-line-add: #112a28;
+  --code-line-remove: #2e1524;
+
   --font-display: 'Orbitron', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
   --font-body:
     'Inter Variable', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'BIZ UDPGothic', 'Meiryo',

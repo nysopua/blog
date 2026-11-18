@@ -4,6 +4,7 @@ import ButtonLink from '../../components/ButtonLink.astro';
 import TagList from '../../components/TagList.astro';
 import Base from '../../layouts/Base.astro';
 import { formatDate, getPublishedNotes, summarize, type Note } from '../../lib/notes';
+import '../../styles/code.css';
 
 export async function getStaticPaths() {
   const notes = await getPublishedNotes();
