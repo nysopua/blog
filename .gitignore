@@ -1,5 +1,6 @@
 # Build
 /dist
+.astro
 
 # Development
 node_modules
