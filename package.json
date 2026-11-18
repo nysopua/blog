@@ -29,5 +29,6 @@
     "@fontsource/orbitron": "^5.2.8",
     "@shikijs/transformers": "4.6.0",
     "astro": "7.4.12"
-  }
+  },
+  "packageManager": "pnpm@12.9.0"
 }
