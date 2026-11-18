@@ -1,9 +1,5 @@
 ---
-import '@fontsource-variable/inter';
-import '@fontsource-variable/jetbrains-mono';
-import '@fontsource/orbitron/500.css';
-import '@fontsource/orbitron/700.css';
-import '@fontsource/orbitron/900.css';
+import { fontFaceCss } from '../styles/fonts';
 import '../styles/global.css';
 
 interface Props {
@@ -24,6 +20,7 @@ const { title, description } = Astro.props;
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.json" />
+    <style is:inline set:html={fontFaceCss}></style>
   </head>
   <body>
     <header>
