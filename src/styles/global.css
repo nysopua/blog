@@ -108,6 +108,11 @@ h5,
 h6 {
   font-weight: 700;
   line-height: 1.3;
+  /* Break Japanese headings between phrases (Chromium only; others keep normal breaking). */
+  word-break: auto-phrase;
+  text-wrap: balance;
+  font-feature-settings: 'palt';
+  letter-spacing: 0.02em;
 }
 
 a {

@@ -1,0 +1,207 @@
+/* Article body rendered from Markdown. */
+
+.prose {
+  /* About 40 Japanese characters per line; code and tables get a wider track. */
+  --measure: 40em;
+  --wide: 52rem;
+  --side: calc((var(--wide) - var(--measure)) / 2);
+
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(var(--gutter), 1fr)
+    [wide-start] minmax(0, var(--side))
+    [content-start] min(var(--measure), 100% - 2 * var(--gutter))
+    [content-end] minmax(0, var(--side))
+    [wide-end] minmax(var(--gutter), 1fr)
+    [full-end];
+  font-size: var(--text-base);
+  line-height: 1.9;
+  line-break: strict;
+}
+
+.prose > * {
+  grid-column: content;
+  margin-block: 0;
+}
+
+.prose > :is(figure.code, .table-scroll) {
+  grid-column: wide;
+}
+
+/* Vertical rhythm: grid items do not collapse margins, so only the top margin is set. */
+.prose > * + * {
+  margin-top: 1.5em;
+}
+
+.prose > * + :where(figure.code, .table-scroll, blockquote),
+.prose > :where(figure.code, .table-scroll, blockquote) + * {
+  margin-top: 2em;
+}
+
+.prose p {
+  text-wrap: pretty;
+}
+
+.prose :is(h1, h2, h3, h4) {
+  scroll-margin-top: calc(var(--header-height) + var(--space-md));
+}
+
+.prose > h2 {
+  margin-top: 3em;
+  font-size: var(--text-2xl);
+  color: var(--color-cyan);
+}
+
+.prose > h3 {
+  margin-top: 2.5em;
+  font-size: var(--text-xl);
+}
+
+.prose > h4 {
+  margin-top: 2em;
+  font-size: var(--text-lg);
+}
+
+.prose > :is(h2, h3, h4) + * {
+  margin-top: 0.75em;
+}
+
+/* Some notes open with their own `# heading` under the page title. Render it
+   as the article's subtitle so it does not compete with the title. */
+.prose > h1 {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.prose > h1::before {
+  font-family: var(--font-mono);
+  color: var(--color-magenta);
+  content: '// ' / '';
+}
+
+.prose > h1:first-child {
+  margin-top: calc(-1 * var(--space-2xl));
+}
+
+.prose > h1 + * {
+  margin-top: 3em;
+}
+
+.prose > hr {
+  height: 1px;
+  margin-top: 3em;
+  background: linear-gradient(90deg, transparent, var(--color-cyan), transparent);
+  border: none;
+}
+
+.prose > hr + * {
+  margin-top: 3em;
+}
+
+.prose a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose strong {
+  font-weight: 700;
+  color: #fff;
+}
+
+.prose :is(ul, ol) {
+  padding-left: 1.5em;
+}
+
+.prose li + li,
+.prose li > :is(ul, ol) {
+  margin-top: 0.4em;
+}
+
+.prose li::marker {
+  color: var(--color-cyan);
+}
+
+.prose blockquote {
+  padding: var(--space-md) var(--space-lg);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-raised);
+  border-left: 3px solid var(--color-magenta);
+}
+
+.prose :not(pre) > code {
+  padding: 0.15em 0.4em;
+  font-size: 0.875em;
+  color: var(--color-green);
+  background: var(--color-bg-inset);
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Tables scroll inside their wrapper; a glow on either edge shows there is more that way. */
+.prose .table-scroll {
+  overflow-x: auto;
+  background:
+    linear-gradient(90deg, var(--color-bg) 30%, transparent) left / 3rem 100% no-repeat local,
+    linear-gradient(270deg, var(--color-bg) 30%, transparent) right / 3rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 255 249 / 0.25), transparent) left / 0.75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 255 249 / 0.25), transparent) right / 0.75rem 100% no-repeat scroll;
+}
+
+.prose table {
+  /* Narrow screens scroll the table rather than squeeze its columns to a few characters. */
+  width: 100%;
+  min-width: 40em;
+  font-size: 0.9375em;
+  line-height: 1.7;
+  border-collapse: collapse;
+}
+
+.prose :is(th, td) {
+  padding: 0.6em 1em;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-bg-inset);
+}
+
+.prose thead th {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--color-cyan);
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom-color: var(--color-line);
+}
+
+.prose tbody th {
+  font-weight: 600;
+}
+
+.prose :is(td, th):first-child {
+  white-space: nowrap;
+}
+
+.prose :is(td, th) code {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+@media (min-width: 48rem) {
+  .prose {
+    font-size: 1.0625rem;
+  }
+}
+
+/* On phones, code runs edge to edge to show as many columns as possible. */
+@media (max-width: 40rem) {
+  .prose > figure.code {
+    grid-column: full;
+    border-right: none;
+  }
+}

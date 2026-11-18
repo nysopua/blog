@@ -1,15 +1,17 @@
+import { satteri } from '@astrojs/markdown-satteri';
 import {
   transformerMetaHighlight,
   transformerNotationDiff,
   transformerNotationHighlight,
 } from '@shikijs/transformers';
 import { defineConfig } from 'astro/config';
-import { transformerCodeFigure } from './src/lib/markdown';
+import { scrollableTables, transformerCodeFigure } from './src/lib/markdown';
 import theme from './src/styles/shiki-theme.json';
 
 export default defineConfig({
   site: 'https://nysopua.dev',
   markdown: {
+    processor: satteri({ hastPlugins: [scrollableTables] }),
     shikiConfig: {
       // JSON imports widen "type" to string; shiki wants the literal.
       theme: { ...theme, type: 'dark' },

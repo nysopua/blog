@@ -5,6 +5,7 @@ import TagList from '../../components/TagList.astro';
 import Base from '../../layouts/Base.astro';
 import { formatDate, getPublishedNotes, summarize, type Note } from '../../lib/notes';
 import '../../styles/code.css';
+import '../../styles/prose.css';
 
 export async function getStaticPaths() {
   const notes = await getPublishedNotes();
@@ -20,8 +21,8 @@ const { Content } = await render(note);
 ---
 
 <Base title={`${note.data.title} | NYSOPUA.DEV`} description={summarize(note)}>
-  <article class="container">
-    <header>
+  <article>
+    <header class="container">
       <div class="meta">
         <time datetime={note.data.date.toISOString()}>{formatDate(note.data.date)}</time>
         <TagList tags={note.data.tags} />
@@ -31,7 +32,7 @@ const { Content } = await render(note);
     <div class="prose">
       <Content />
     </div>
-    <footer>
+    <footer class="container">
       <ButtonLink href="/blog/"><span class="arrow" aria-hidden="true">&lt;</span> Back to Blog</ButtonLink>
     </footer>
   </article>
@@ -39,8 +40,11 @@ const { Content } = await render(note);
 
 <style>
   article {
-    max-width: var(--container-narrow);
     padding-top: var(--space-xl);
+  }
+
+  .container {
+    max-width: var(--container-narrow);
   }
 
   header {

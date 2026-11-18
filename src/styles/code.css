@@ -1,7 +1,6 @@
 /* Code blocks rendered by shiki with src/lib/markdown.ts and @shikijs/transformers. */
 
 figure.code {
-  margin-block: var(--space-xl);
   background: var(--code-bg);
   border: 1px solid var(--color-bg-inset);
   border-left: 3px solid var(--color-green);
