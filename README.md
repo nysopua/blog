@@ -4,7 +4,7 @@ Astro で作る静的なブログ。記事は private リポジトリ `notes` �
 
 ```sh
 pnpm install
-pnpm dev     # 開発サーバ
+pnpm dev     # 開発サーバ(非公開ノートも「非公開」の印付きで表示する)
 pnpm build   # dist/ に静的ファイルを書き出す
 pnpm check   # astro check
 pnpm check:boundary  # 非公開ノートが dist に出ないこと、不正な frontmatter でビルドが落ちることを確かめる

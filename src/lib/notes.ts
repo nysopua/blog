@@ -2,8 +2,9 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Note = CollectionEntry<'notes'>;
 
-export async function getPublishedNotes(): Promise<Note[]> {
-  const notes = await getCollection('notes', (note) => note.data.publish);
+// astro dev では非公開ノートも表示する。astro build では import.meta.env.DEV が常に false なので、成果物には公開ノートしか入らない。
+export async function getVisibleNotes(): Promise<Note[]> {
+  const notes = await getCollection('notes', (note) => import.meta.env.DEV || note.data.publish);
   return notes.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
