@@ -7,6 +7,7 @@ pnpm install
 pnpm dev     # 開発サーバ
 pnpm build   # dist/ に静的ファイルを書き出す
 pnpm check   # astro check
+pnpm check:boundary  # 非公開ノートが dist に出ないこと、不正な frontmatter でビルドが落ちることを確かめる
 ```
 
 ノートの置き場所は環境変数 `NOTES_DIR` で決まる。既定値は `../notes`。
