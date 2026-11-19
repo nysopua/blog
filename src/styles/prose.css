@@ -125,6 +125,7 @@
 
 .prose :not(pre) > code {
   padding: 0.15em 0.4em;
+  font-variant-ligatures: none;
   font-size: 0.875em;
   color: var(--color-green);
   background: var(--color-bg-inset);
@@ -361,4 +362,24 @@
   fill: none;
   stroke: var(--color-text-muted);
   stroke-width: 1.2;
+}
+
+.figure .fig-code {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  fill: var(--color-green);
+}
+
+.figure .fig-fn rect {
+  fill: var(--color-bg-inset);
+}
+
+.figure .fig-ref rect {
+  stroke: var(--color-cyan);
+  stroke-width: 1.5;
+}
+
+.figure .fig-old {
+  stroke-dasharray: 4 4;
+  opacity: 0.6;
 }
