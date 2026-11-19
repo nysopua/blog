@@ -83,10 +83,12 @@ export function transformerCodeFigure(): ShikiTransformer {
 }
 
 const premisePrefix = /^前提[:：]\s*/;
+const sloganPrefix = /^合言葉[:：]\s*/;
 
 /**
  * Turns a `## 前提: <fact>` section into `<section class="premise">`: the one
- * fact the article rests on, and the ordered list right under it: what follows
+ * fact the article rests on, an optional `合言葉: …` line that makes it easy to
+ * remember, and the ordered list right under them: what follows
  * from that fact. Each item gets an id (`premise-1`, …) so the body can link
  * back to it. Anything after the list stays outside the box.
  */
@@ -100,23 +102,38 @@ export const premiseBlocks: HastPlugin = {
       const parent = ctx.parent(node);
       const start = ctx.indexOf(node);
       if (start === undefined) return;
-      // The box holds the fact and the list right under it, nothing else.
-      // Sources, figures and commentary that follow stay in the article flow.
-      const next = parent.children.slice(start + 1).find((sibling) => sibling.type === 'element');
+      // The box holds the fact, an optional `合言葉: …` line, and the list right
+      // under them, nothing else. Sources, figures and commentary that follow
+      // stay in the article flow.
+      const elements = parent.children.slice(start + 1).filter((sibling) => sibling.type === 'element');
+      const sloganLine = elements[0] && isTag('p')(elements[0]) && sloganPrefix.test(ctx.textContent(elements[0])) ? elements[0] : undefined;
+      const next = elements[sloganLine ? 1 : 0];
       const list = next && isTag('ol')(next) ? next : undefined;
       let n = 0;
-      const content = list
-        ? [
-            {
-              ...list,
-              properties: { ...list.properties, className: ['premise-consequences'] },
-              children: list.children.map((item) =>
-                isTag('li')(item) ? { ...item, properties: { ...item.properties, id: `premise-${++n}` } } : item,
-              ),
-            },
-          ]
-        : [];
-      if (list) ctx.removeNode(list);
+      const content = [];
+      if (sloganLine) {
+        const [head, ...tail] = sloganLine.children;
+        content.push({
+          ...sloganLine,
+          properties: { className: ['premise-slogan'] },
+          children: [
+            span('premise-slogan-label', '合言葉'),
+            ...(head?.type === 'text' ? [{ ...head, value: head.value.replace(sloganPrefix, '') }] : head ? [head] : []),
+            ...tail,
+          ],
+        });
+        ctx.removeNode(sloganLine);
+      }
+      if (list) {
+        content.push({
+          ...list,
+          properties: { ...list.properties, className: ['premise-consequences'] },
+          children: list.children.map((item) =>
+            isTag('li')(item) ? { ...item, properties: { ...item.properties, id: `premise-${++n}` } } : item,
+          ),
+        });
+        ctx.removeNode(list);
+      }
       ctx.replaceNode(node, {
         type: 'element',
         tagName: 'section',

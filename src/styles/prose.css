@@ -388,3 +388,28 @@
   font-size: 12px;
   fill: var(--color-magenta);
 }
+
+/* A short phrase to carry the fact around, like 「南を向いて左が東」. */
+.premise .premise-slogan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-magenta);
+  text-shadow: 0 0 10px rgb(255 0 255 / 0.35);
+}
+
+.premise-slogan-label {
+  font-size: var(--text-xs);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  color: var(--color-text-muted);
+  text-shadow: none;
+}
+
+.premise h2 + .premise-slogan + .premise-consequences > li:first-child::before {
+  top: -1em;
+}
