@@ -296,3 +296,69 @@
 .premise-consequences > li:target {
   background: rgb(0 255 249 / 0.06);
 }
+
+/* Figures drawn as SVG and inlined at build time. The SVG only carries
+   classes; the colors come from here so they follow the site's palette. */
+.prose > figure.figure {
+  grid-column: content;
+}
+
+.figure-scroll {
+  overflow-x: auto;
+}
+
+.figure svg {
+  display: block;
+  min-width: 36rem;
+  max-width: 100%;
+  height: auto;
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+
+.figure figcaption {
+  margin-top: var(--space-sm);
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  color: var(--color-text-secondary);
+}
+
+.figure text {
+  fill: var(--color-text);
+}
+
+.figure .fig-row {
+  font-weight: 600;
+  fill: var(--color-cyan);
+}
+
+.figure .fig-box rect {
+  fill: var(--color-bg-raised);
+  stroke: var(--color-line);
+  stroke-width: 1;
+}
+
+.figure .fig-bad rect {
+  fill: rgb(255 0 255 / 0.08);
+  stroke: var(--color-magenta);
+  stroke-width: 1.5;
+}
+
+.figure .fig-num,
+.figure .fig-gap {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--color-text-muted);
+}
+
+.figure .fig-flag {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--color-magenta);
+}
+
+.figure .fig-arrow {
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.2;
+}

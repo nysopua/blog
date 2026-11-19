@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { satteri } from '@astrojs/markdown-satteri';
 import type { transformerNotationDiff } from '@shikijs/transformers';
 
@@ -136,6 +137,42 @@ export const premiseBlocks: HastPlugin = {
             ],
           },
           ...content,
+        ],
+      } as never);
+    },
+  },
+};
+
+/**
+ * Inlines a paragraph that holds only an SVG image (`![説明](./figures/x.svg)`)
+ * as `<figure>`, so the drawing takes its colors from the site's CSS and its
+ * text stays text. The image's alt becomes the caption.
+ */
+export const inlineSvgFigures: HastPlugin = {
+  name: 'inline-svg-figures',
+  element: {
+    filter: ['p'],
+    visit(node, ctx) {
+      const elements = node.children.filter((child) => child.type === 'element');
+      const img = elements[0];
+      if (elements.length !== 1 || !isTag('img')(img)) return;
+      if (node.children.some((child) => child.type === 'text' && child.value.trim() !== '')) return;
+      const src = String(img.properties?.src ?? '');
+      if (!src.startsWith('./') || !src.endsWith('.svg') || !ctx.fileURL) return;
+      const svg = readFileSync(new URL(src, ctx.fileURL), 'utf8').replace(/^<\?xml[^>]*>\s*/, '');
+      const alt = String(img.properties?.alt ?? '');
+      ctx.replaceNode(node, {
+        type: 'element',
+        tagName: 'figure',
+        properties: { className: ['figure'] },
+        children: [
+          {
+            type: 'element',
+            tagName: 'div',
+            properties: { className: ['figure-scroll'], tabIndex: 0, role: 'region', ariaLabel: '図' },
+            children: [{ type: 'raw', value: svg }],
+          },
+          { type: 'element', tagName: 'figcaption', properties: {}, children: [{ type: 'text', value: alt }] },
         ],
       } as never);
     },

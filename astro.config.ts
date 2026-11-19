@@ -5,7 +5,7 @@ import {
   transformerNotationHighlight,
 } from '@shikijs/transformers';
 import { defineConfig } from 'astro/config';
-import { premiseBlocks, scrollableTables, transformerCodeFigure } from './src/lib/markdown';
+import { inlineSvgFigures, premiseBlocks, scrollableTables, transformerCodeFigure } from './src/lib/markdown';
 import theme from './src/styles/shiki-theme.json';
 
 export default defineConfig({
@@ -14,7 +14,7 @@ export default defineConfig({
   // takes the article's simulated LCP from 1.65 s to 1.50 s.
   build: { inlineStylesheets: 'always' },
   markdown: {
-    processor: satteri({ hastPlugins: [scrollableTables, premiseBlocks] }),
+    processor: satteri({ hastPlugins: [scrollableTables, premiseBlocks, inlineSvgFigures] }),
     shikiConfig: {
       // JSON imports widen "type" to string; shiki wants the literal.
       theme: { ...theme, type: 'dark' },
