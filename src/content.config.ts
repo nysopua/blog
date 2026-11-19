@@ -12,12 +12,18 @@ const notes = defineCollection({
     base: notesDir,
     generateId: ({ entry }) => entry.replace(/\.md$/, ''),
   }),
-  schema: z.strictObject({
-    title: z.string().min(1),
-    date: z.date(),
-    tags: z.array(z.string().min(1)),
-    publish: z.boolean(),
-  }),
+  schema: z
+    .strictObject({
+      title: z.string().min(1),
+      date: z.date(),
+      updated: z.date().optional(),
+      tags: z.array(z.string().min(1)),
+      publish: z.boolean(),
+    })
+    .refine((data) => !data.updated || data.updated > data.date, {
+      message: 'updated must be later than date',
+      path: ['updated'],
+    }),
 });
 
 export const collections = { notes };
