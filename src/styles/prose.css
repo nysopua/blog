@@ -1,18 +1,14 @@
 /* Article body rendered from Markdown. */
 
 .prose {
-  /* About 40 Japanese characters per line; code and tables get a wider track. */
-  --measure: 40em;
-  --wide: 52rem;
-  --side: calc((var(--wide) - var(--measure)) / 2);
+  /* About 44 Japanese characters per line; at that width code fits about 80 columns. */
+  --measure: 44em;
 
   display: grid;
   grid-template-columns:
     [full-start] minmax(var(--gutter), 1fr)
-    [wide-start] minmax(0, var(--side))
     [content-start] min(var(--measure), 100% - 2 * var(--gutter))
-    [content-end] minmax(0, var(--side))
-    [wide-end] minmax(var(--gutter), 1fr)
+    [content-end] minmax(var(--gutter), 1fr)
     [full-end];
   font-size: var(--text-base);
   line-height: 1.9;
@@ -22,10 +18,6 @@
 .prose > * {
   grid-column: content;
   margin-block: 0;
-}
-
-.prose > :is(figure.code, .table-scroll) {
-  grid-column: wide;
 }
 
 /* Vertical rhythm: grid items do not collapse margins, so only the top margin is set. */
