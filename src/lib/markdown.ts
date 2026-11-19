@@ -86,9 +86,9 @@ const premisePrefix = /^前提[:：]\s*/;
 
 /**
  * Turns a `## 前提: <fact>` section into `<section class="premise">`: the one
- * fact the article rests on, followed by what follows from it. The section runs
- * until the next h2. Its first ordered list holds the consequences; each item
- * gets an id (`premise-1`, …) so the body can link back to it.
+ * fact the article rests on, and the ordered list right under it: what follows
+ * from that fact. Each item gets an id (`premise-1`, …) so the body can link
+ * back to it. Anything after the list stays outside the box.
  */
 export const premiseBlocks: HastPlugin = {
   name: 'premise-blocks',
@@ -100,24 +100,23 @@ export const premiseBlocks: HastPlugin = {
       const parent = ctx.parent(node);
       const start = ctx.indexOf(node);
       if (start === undefined) return;
-      const rest = parent.children.slice(start + 1);
-      const end = rest.findIndex((sibling) => isTag('h2')(sibling));
-      const body = end === -1 ? rest : rest.slice(0, end);
-
-      let listed = false;
-      const content = body.map((sibling) => {
-        if (listed || !isTag('ol')(sibling)) return sibling;
-        listed = true;
-        let n = 0;
-        return {
-          ...sibling,
-          properties: { ...sibling.properties, className: ['premise-consequences'] },
-          children: sibling.children.map((item) =>
-            isTag('li')(item) ? { ...item, properties: { ...item.properties, id: `premise-${++n}` } } : item,
-          ),
-        };
-      });
-      for (const sibling of body) ctx.removeNode(sibling);
+      // The box holds the fact and the list right under it, nothing else.
+      // Sources, figures and commentary that follow stay in the article flow.
+      const next = parent.children.slice(start + 1).find((sibling) => sibling.type === 'element');
+      const list = next && isTag('ol')(next) ? next : undefined;
+      let n = 0;
+      const content = list
+        ? [
+            {
+              ...list,
+              properties: { ...list.properties, className: ['premise-consequences'] },
+              children: list.children.map((item) =>
+                isTag('li')(item) ? { ...item, properties: { ...item.properties, id: `premise-${++n}` } } : item,
+              ),
+            },
+          ]
+        : [];
+      if (list) ctx.removeNode(list);
       ctx.replaceNode(node, {
         type: 'element',
         tagName: 'section',
