@@ -2,9 +2,14 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Note = CollectionEntry<'notes'>;
 
-// astro dev では非公開ノートも表示する。astro build では import.meta.env.DEV が常に false なので、成果物には公開ノートしか入らない。
+// 他人の記事を自分用に訳したノート。publish を true にしても公開しない。
+const PRIVATE_TAG = 'translation';
+
+const isPublishable = (note: Note): boolean => note.data.publish && !note.data.tags.includes(PRIVATE_TAG);
+
+// astro dev では非公開ノートも表示する。astro build では import.meta.env.DEV が常に false なので、成果物には公開できるノートしか入らない。
 export async function getVisibleNotes(): Promise<Note[]> {
-  const notes = await getCollection('notes', (note) => import.meta.env.DEV || note.data.publish);
+  const notes = await getCollection('notes', (note) => import.meta.env.DEV || isPublishable(note));
   return notes.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 

@@ -43,12 +43,19 @@ function checkPrivateNotesStayOut(): void {
   const privateMarker = `PRIVATE-MARKER-${id}`;
   const publicSlug = `public-fixture-${id}`;
   const publicMarker = `PUBLIC-MARKER-${id}`;
+  const translationSlug = `translation-fixture-${id}`;
+  const translationMarker = `TRANSLATION-MARKER-${id}`;
   const dir = fixtureDir(
     'leak',
     {
       [`${privateSlug}.md`]: note(
         `title: ${privateMarker}\ndate: 2026-11-18\ntags:\n  - ${privateMarker}\npublish: false`,
         `${privateMarker} must never reach dist.`,
+      ),
+      // A translation of someone else's article stays private even with publish: true.
+      [`${translationSlug}.md`]: note(
+        `title: ${translationMarker}\ndate: 2026-11-18\ntags:\n  - translation\npublish: true`,
+        `${translationMarker} must never reach dist.`,
       ),
       [`${publicSlug}.md`]: note(
         'title: Public fixture\ndate: 2026-11-18T12:00:00+09:00\ntags: []\npublish: true',
@@ -67,7 +74,11 @@ function checkPrivateNotesStayOut(): void {
     files.filter((file) => file.includes(needle) || readFileSync(file).includes(needle)).map((file) => relative(result.outDir, file));
 
   const published = readdirSync(dir)
-    .filter((file) => file.endsWith('.md') && /^publish:\s*true\s*$/m.test(readFileSync(join(dir, file), 'utf8')))
+    .filter((file) => {
+      if (!file.endsWith('.md')) return false;
+      const text = readFileSync(join(dir, file), 'utf8');
+      return /^publish:\s*true\s*$/m.test(text) && !/^\s*-\s*translation\s*$/m.test(text);
+    })
     .map((file) => file.replace(/\.md$/, ''))
     .sort();
   const routes = readdirSync(join(result.outDir, 'blog'), { withFileTypes: true })
@@ -79,6 +90,8 @@ function checkPrivateNotesStayOut(): void {
   check('leak: public fixture marker is in dist', containing(publicMarker).length > 0, containing(publicMarker).join(', '));
   check('leak: private marker is absent from dist', containing(privateMarker).length === 0, `${containing(privateMarker).length} files`);
   check('leak: private slug is absent from dist', containing(privateSlug).length === 0, `${containing(privateSlug).length} files`);
+  check('leak: translation marker is absent from dist', containing(translationMarker).length === 0, `${containing(translationMarker).length} files`);
+  check('leak: translation slug is absent from dist', containing(translationSlug).length === 0, `${containing(translationSlug).length} files`);
   check('leak: no .js files in dist', !files.some((file) => file.endsWith('.js')), `${files.length} files scanned`);
 }
 
