@@ -383,3 +383,8 @@
   stroke-dasharray: 4 4;
   opacity: 0.6;
 }
+
+.figure .fig-note {
+  font-size: 12px;
+  fill: var(--color-magenta);
+}
