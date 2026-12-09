@@ -58,9 +58,9 @@ DB の全ページを Notion API で調べた。表を含むのは 2 ページ�
 
 | 記事 | Status | Slug | 表の数 | 現行サイトでの扱い |
 | --- | --- | --- | --- | --- |
-| イベントソーシング | Published | `event-sourcing` | 2 | 表が消える |
-| TypeScript: ジェネリクスと discriminated union、どちらで型を分岐させるか | Published | 空 | 4 | 記事ごと表示されない |
-| Drizzle の $inferSelect をドメイン型だと思うな | Published | `drizzle-types-not-domain-model` | 0 | 対象外 |
+| 記事 A | Published | `event-sourcing` | 2 | 表が消える |
+| 記事 B | Published | 空 | 4 | 記事ごと表示されない |
+| 記事 C | Published | (省略) | 0 | 対象外 |
 | ほか 3 本 | Draft | | 0 | 対象外 |
 
 `/blog/event-sourcing/` の HTML を調べた結果は次のとおり。
@@ -69,7 +69,7 @@ DB の全ページを Notion API で調べた。表を含むのは 2 ページ�
 - 表の前後のブロックが直接つながる。1 個目の表の位置は `…構成されている。</p>\n<p>これだけだ。…` になる。2 個目の位置は `使い分け</h3>\n<p>fold は…` になる。
 - 原因は 2 つある。`block-converter.ts` の `getBlockContent` は `table` に一致するスキーマがなく、空文字列を返す。`repository.ts` の `fetchBlocks` はページ直下のブロックしか取らないので、行の `table_row` を一度も取得しない。
 
-ジェネリクスの記事は Status が Published だが Slug が空だ。`/blog/` の一覧に出ず、URL もない。移行計画にある「記事 6 本」は Draft 3 本を含む数で、公開されている記事は 2 本だけだ。
+記事 B は Status が Published だが Slug が空だ。`/blog/` の一覧に出ず、URL もない。移行計画にある「記事 6 本」は Draft 3 本を含む数で、公開されている記事は 2 本だけだ。
 
 ## 計測の条件
 
