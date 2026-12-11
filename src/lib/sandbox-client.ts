@@ -6,8 +6,8 @@
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { javascript } from '@codemirror/lang-javascript';
 import { bracketMatching, HighlightStyle, indentOnInput, syntaxHighlighting } from '@codemirror/language';
-import { EditorState } from '@codemirror/state';
-import { drawSelection, EditorView, keymap } from '@codemirror/view';
+import { Compartment, EditorState, RangeSetBuilder } from '@codemirror/state';
+import { Decoration, type DecorationSet, drawSelection, EditorView, keymap, ViewPlugin, type ViewUpdate } from '@codemirror/view';
 import { tags as t } from '@lezer/highlight';
 import { type Panel, parseReactVersion, runtimePath } from './sandbox.ts';
 import { type ConsoleLevel, frameDocument, parseFrameMessage, type Program } from './sandbox-frame.ts';
@@ -44,7 +44,12 @@ const editorTheme = EditorView.theme(
     '&': { backgroundColor: 'var(--code-bg)', color: 'var(--color-text)', fontSize: 'var(--text-sm)' },
     '.cm-scroller': { fontFamily: 'var(--font-mono)', lineHeight: '1.7', fontVariantLigatures: 'none' },
     '.cm-content': { paddingBlock: 'var(--space-md)', caretColor: 'var(--color-cyan)' },
-    '.cm-line': { paddingInline: 'var(--space-lg)' },
+    '.cm-line': { paddingInline: 'var(--code-gutter)' },
+    '.cm-lineWrapping .cm-line': {
+      '--hang': 'calc(var(--indent, 0ch) + 4ch)',
+      paddingLeft: 'calc(var(--code-gutter) + var(--hang))',
+      textIndent: 'calc(-1 * var(--hang))',
+    },
     '.cm-cursor': { borderLeftColor: 'var(--color-cyan)' },
     '&.cm-focused .cm-selectionBackground, .cm-selectionBackground': { backgroundColor: '#11353d' },
     '&.cm-focused': { outline: '2px solid var(--color-cyan)', outlineOffset: '-2px' },
@@ -52,6 +57,37 @@ const editorTheme = EditorView.theme(
   },
   { dark: true },
 );
+
+/** Gives each indented visible line its indent as --indent, for the hanging indent above. */
+function indents(view: EditorView): DecorationSet {
+  const builder = new RangeSetBuilder<Decoration>();
+  for (const { from, to } of view.visibleRanges) {
+    for (let pos = from; pos <= to; ) {
+      const line = view.state.doc.lineAt(pos);
+      const indent = /^ */.exec(line.text)?.[0].length ?? 0;
+      if (indent > 0) builder.add(line.from, line.from, Decoration.line({ attributes: { style: `--indent: ${indent}ch` } }));
+      pos = line.to + 1;
+    }
+  }
+  return builder.finish();
+}
+
+const hangingIndent = ViewPlugin.fromClass(
+  class {
+    decorations: DecorationSet;
+    constructor(view: EditorView) {
+      this.decorations = indents(view);
+    }
+    update(update: ViewUpdate) {
+      if (update.docChanged || update.viewportChanged) this.decorations = indents(update.view);
+    }
+  },
+  { decorations: (plugin) => plugin.decorations },
+);
+
+// Phones wrap long lines, as the rendered code does in code.css.
+const phone = matchMedia('(max-width: 40rem)');
+const wrapOnPhone = () => (phone.matches ? EditorView.lineWrapping : []);
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -194,6 +230,7 @@ export function mountSandbox(figure: HTMLElement): void {
     iframe.srcdoc = frameDocument({ program: program.value, react, runtimeUrl, nonce });
   };
 
+  const wrapping = new Compartment();
   const view = new EditorView({
     state: EditorState.create({
       doc: original,
@@ -205,6 +242,8 @@ export function mountSandbox(figure: HTMLElement): void {
         javascript({ jsx: true }),
         syntaxHighlighting(highlight),
         editorTheme,
+        hangingIndent,
+        wrapping.of(wrapOnPhone()),
         keymap.of([{ key: 'Mod-Enter', run: () => (void run(), true) }, indentWithTab, ...defaultKeymap, ...historyKeymap]),
         EditorView.contentAttributes.of({
           'aria-label': `${file} を編集する。Ctrl か Command と Enter で実行する。Esc を押したあと Tab でエディタから出る。`,
@@ -224,6 +263,9 @@ export function mountSandbox(figure: HTMLElement): void {
     },
     { signal: listening.signal },
   );
+  phone.addEventListener('change', () => view.dispatch({ effects: wrapping.reconfigure(wrapOnPhone()) }), {
+    signal: listening.signal,
+  });
 
   const runButton = actionButton('実行(Ctrl か Command と Enter)', 'run');
   const resetButton = actionButton('元のコードに戻して実行', 'reset');

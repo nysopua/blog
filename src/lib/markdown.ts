@@ -62,10 +62,18 @@ const span = (className: string, text: string) => ({
  * the figure gets its React version and its code compiled ahead of time, so
  * the first run needs no compiler in the browser. The sandbox script shows the button, so a
  * page without that script never shows one that does nothing.
+ *
+ * Each indented line carries its indent as `--indent`, so on a phone, where
+ * long lines wrap, the rest of a wrapped line hangs below its own code.
  */
 export function transformerCodeFigure(): ShikiTransformer {
   return {
     name: 'code-figure',
+    line(node) {
+      const first = node.children[0];
+      const indent = first?.type === 'element' && first.children[0]?.type === 'text' ? /^ */.exec(first.children[0].value)?.[0].length : 0;
+      if (indent) node.properties.style = `--indent: ${indent}ch`;
+    },
     root(root) {
       const { lang, meta } = this.options;
       const title = meta?.__raw?.match(/title="([^"]+)"/)?.[1];
