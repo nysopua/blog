@@ -26,6 +26,13 @@ const { Content } = await render(note);
     <header class="container">
       <div class="meta">
         <time datetime={note.data.date.toISOString()}>{formatDate(note.data.date)}</time>
+        {
+          note.data.updated && (
+            <span class="updated">
+              更新 <time datetime={note.data.updated.toISOString()}>{formatDate(note.data.updated)}</time>
+            </span>
+          )
+        }
         <TagList tags={note.data.tags} />
         {!note.data.publish && <PrivateBadge />}
       </div>
@@ -63,7 +70,8 @@ const { Content } = await render(note);
     margin-bottom: var(--space-lg);
   }
 
-  time {
+  time,
+  .updated {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     letter-spacing: 0.05em;
