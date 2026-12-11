@@ -6,7 +6,7 @@ const distDir = resolve(process.argv[2] ?? 'dist');
 const origin = 'https://budget.invalid';
 const jsTypes = new Set(['', 'module', 'text/javascript', 'application/javascript']);
 
-type PageResult = { route: string; bytes: number; limit: number; sources: string[]; errors: string[] };
+type PageResult = { route: string; bytes: number; limit: number; reasons: string[]; sources: string[]; errors: string[] };
 
 const attributes = (tag: string): Map<string, string> =>
   new Map(
@@ -26,14 +26,24 @@ function fileOf(url: URL): string {
   return join(distDir, path.endsWith('/') ? `${path}index.html` : path);
 }
 
-// Static `import ... from "x"`, bare `import "x"`, and dynamic `import("x")` of a path or URL in an emitted module.
+// Static `import ... from "x"`, bare `import "x"`, and dynamic `import("x")` of a path or URL in an emitted
+// module. The bundler may quote with backticks.
 const importedUrls = (code: string): string[] =>
-  [...code.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)["']((?:\.{0,2}\/|https?:)[^"']*)["']/g)].map((m) => m[1]);
+  [...code.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)(["'`])((?:\.{0,2}\/|https?:)[^"'`]*)\1/g)].map((m) => m[2]);
 
 function checkPage(htmlFile: string): PageResult {
   const route = routeOf(htmlFile);
   const html = readFileSync(htmlFile, 'utf8');
-  const result: PageResult = { route, bytes: 0, limit: budget.routes[route]?.bytes ?? budget.defaultBytes, sources: [], errors: [] };
+  const features = Object.values(budget.features).filter((feature) => html.includes(feature.marker));
+  const override = budget.routes[route];
+  const result: PageResult = {
+    route,
+    bytes: 0,
+    limit: override?.bytes ?? features.reduce((sum, feature) => sum + feature.bytes, budget.defaultBytes),
+    reasons: override ? [override.reason] : features.map((feature) => feature.reason),
+    sources: [],
+    errors: [],
+  };
   const queue: URL[] = [];
 
   for (const [, tag, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
@@ -88,9 +98,8 @@ const width = Math.max(...pages.map((page) => page.route.length), 'route'.length
 console.log(`${'route'.padEnd(width)}  ${'bytes'.padStart(8)}  ${'budget'.padStart(8)}  status`);
 for (const page of pages) {
   const status = failed.includes(page) ? 'OVER' : 'ok';
-  const reason = budget.routes[page.route]?.reason;
   console.log(
-    `${page.route.padEnd(width)}  ${String(page.bytes).padStart(8)}  ${String(page.limit).padStart(8)}  ${status}${reason ? `  (${reason})` : ''}`,
+    `${page.route.padEnd(width)}  ${String(page.bytes).padStart(8)}  ${String(page.limit).padStart(8)}  ${status}${page.reasons.length > 0 ? `  (${page.reasons.join('; ')})` : ''}`,
   );
   for (const line of [...page.sources, ...page.errors]) console.log(`${' '.repeat(width)}    ${line}`);
 }

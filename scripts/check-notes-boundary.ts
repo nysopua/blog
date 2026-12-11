@@ -11,6 +11,16 @@ const failures: string[] = [];
 
 const note = (frontmatter: string, body: string): string => `---\n${frontmatter}\n---\n\n${body}\n`;
 
+// A runnable code block (see src/lib/sandbox.ts) whose code carries `marker`.
+// The public fixture runs React 19, which has no UMD build, so every build
+// proves the runtime bundling still works for it.
+const sandboxFence = (marker: string, react: string): string =>
+  [`\`\`\`jsx sandbox react="${react}" title="App.js"`, `export default function App() { return '${marker}'; }`, '```'].join('\n');
+
+// The only JS the blog ships: the runnable code block's loader, editor and
+// compiler, and the React runtime it runs with.
+const sandboxScript = /^(_astro\/(SandboxLoader\.astro_[^/]*|sandbox-(client|compile)\.[^/]*)|sandbox\/react-\d+\.\d+\.\d+)\.js$/;
+
 function fixtureDir(name: string, files: Record<string, string>, copyNotes = false): string {
   const dir = join(work, name);
   if (copyNotes) cpSync(notesDir, dir, { recursive: true, filter: (src) => !src.includes('/.git') });
@@ -50,7 +60,7 @@ function checkPrivateNotesStayOut(): void {
     {
       [`${privateSlug}.md`]: note(
         `title: ${privateMarker}\ndate: 2026-11-18\ntags:\n  - ${privateMarker}\npublish: false`,
-        `${privateMarker} must never reach dist.`,
+        `${privateMarker} must never reach dist.\n\n${sandboxFence(privateMarker, '17.0.1')}`,
       ),
       // A translation of someone else's article stays private even with publish: true.
       [`${translationSlug}.md`]: note(
@@ -59,7 +69,7 @@ function checkPrivateNotesStayOut(): void {
       ),
       [`${publicSlug}.md`]: note(
         'title: Public fixture\ndate: 2026-11-18T12:00:00+09:00\ntags: []\npublish: true',
-        `${publicMarker} proves this build read the fixture notes.`,
+        `${publicMarker} proves this build read the fixture notes.\n\n${sandboxFence(publicMarker, '19.3.1')}`,
       ),
     },
     true,
@@ -92,7 +102,9 @@ function checkPrivateNotesStayOut(): void {
   check('leak: private slug is absent from dist', containing(privateSlug).length === 0, `${containing(privateSlug).length} files`);
   check('leak: translation marker is absent from dist', containing(translationMarker).length === 0, `${containing(translationMarker).length} files`);
   check('leak: translation slug is absent from dist', containing(translationSlug).length === 0, `${containing(translationSlug).length} files`);
-  check('leak: no .js files in dist', !files.some((file) => file.endsWith('.js')), `${files.length} files scanned`);
+  const scripts = files.map((file) => relative(result.outDir, file)).filter((file) => file.endsWith('.js'));
+  const unexpected = scripts.filter((file) => !sandboxScript.test(file));
+  check('leak: the only .js files in dist are the sandbox\'s', unexpected.length === 0, unexpected.join(', ') || `${scripts.length} sandbox files`);
 }
 
 const valid = { title: 'title: Bad fixture', date: 'date: 2026-11-18', tags: 'tags: []', publish: 'publish: true' };

@@ -1,0 +1,33 @@
+---
+// Rendered only on articles with a `sandbox` fence (see src/lib/sandbox.ts).
+// The editor and its dependencies load when the reader presses 「動かす」.
+import '../styles/sandbox.css';
+---
+
+<script>
+  for (const trigger of document.querySelectorAll<HTMLButtonElement>('figure.code [data-sandbox-run]')) {
+    trigger.hidden = false;
+    trigger.addEventListener('click', async () => {
+      const figure = trigger.closest<HTMLElement>('figure.code');
+      if (!figure) return;
+      const label = (text: string) => {
+        trigger.setAttribute('aria-label', text);
+        trigger.title = text;
+      };
+      trigger.disabled = true;
+      trigger.classList.remove('sandbox-failed');
+      label('読み込み中');
+      try {
+        const { mountSandbox } = await import('../lib/sandbox-client');
+        mountSandbox(figure);
+        // The trigger comes back when the sandbox is closed.
+        trigger.disabled = false;
+        label('編集して動かす');
+      } catch {
+        trigger.disabled = false;
+        trigger.classList.add('sandbox-failed');
+        label('読み込めなかった。もう一度開く');
+      }
+    });
+  }
+</script>
