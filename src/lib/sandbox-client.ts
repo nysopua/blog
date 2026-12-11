@@ -236,8 +236,12 @@ export function mountSandbox(figure: HTMLElement): void {
   });
   clearButton.addEventListener('click', () => consoleList.replaceChildren());
 
+  // CodeMirror sets display: flex !important on its root, so a tab hides this wrapper instead.
+  const editorPane = element('div', 'sandbox-editor-pane');
+  editorPane.append(view.dom);
+
   const panels: Record<View, HTMLElement> = {
-    code: view.dom,
+    code: editorPane,
     result: element('div', 'sandbox-panel'),
     console: element('div', 'sandbox-panel'),
   };
