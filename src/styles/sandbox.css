@@ -1,0 +1,398 @@
+/* Runnable code blocks: the 「動かす」 button from src/lib/markdown.ts and the
+ * editor, result and console that src/lib/sandbox-client.ts puts in its place. */
+
+figure.code .sandbox-run,
+figure.code .sandbox-action {
+  padding: 0 var(--space-sm);
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--color-cyan);
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--color-line);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+figure.code .sandbox-run:hover,
+figure.code .sandbox-action:hover {
+  background: rgb(0 255 249 / 0.08);
+  border-color: var(--color-cyan);
+}
+
+figure.code .sandbox-run:disabled {
+  color: var(--color-text-muted);
+  cursor: progress;
+}
+
+/* The caption keeps the title on the left and the language on the right; the
+ * buttons sit just before the language. */
+figure.code .sandbox-run,
+figure.code .sandbox-action:first-of-type {
+  margin-left: auto;
+}
+
+figure.code .sandbox-run + .lang,
+figure.code.sandbox-active .lang {
+  margin-left: 0;
+}
+
+.sandbox-frame {
+  display: block;
+  width: 100%;
+  height: 8rem;
+  background: var(--color-bg);
+  border: none;
+  border-bottom: 1px solid var(--color-bg-inset);
+}
+
+.sandbox-console {
+  min-height: 3lh;
+  max-height: 16rem;
+  padding: var(--space-sm) 0;
+  margin: 0;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  list-style: none;
+}
+
+.sandbox-console li {
+  padding-inline: var(--space-lg);
+}
+
+.sandbox-console .sandbox-warn {
+  color: var(--color-yellow);
+  background: rgb(255 255 0 / 0.06);
+}
+
+.sandbox-console .sandbox-error {
+  color: var(--color-pink);
+  background: var(--code-line-remove);
+}
+
+@media (max-width: 480px) {
+  .sandbox-tabs,
+  .sandbox-console li {
+    padding-inline: var(--space-md);
+  }
+}
+
+/* Layout of a running sandbox. The panes share the height of the code block
+ * they replace, so running code adds only the row of tabs to the article.
+ * Narrow: one pane at a time, picked by the tabs (data-view).
+ * Wide: the editor on the left, and the pane picked by the tabs (data-side) on
+ * the right; the figure widens past the text column to make room. */
+
+.sandbox-body {
+  --sandbox-height: max(12rem, var(--sandbox-code-height));
+
+  display: grid;
+  grid-template-rows: auto var(--sandbox-height);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sandbox-tabs {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: center;
+  padding: var(--space-xs) var(--space-lg);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.8;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--color-bg-inset);
+}
+
+.sandbox-tab {
+  padding: 0 var(--space-sm);
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+}
+
+.sandbox-tab:hover {
+  color: var(--color-text);
+}
+
+.sandbox-tab[aria-selected='true'] {
+  color: var(--color-cyan);
+  border-bottom-color: var(--color-cyan);
+}
+
+.sandbox-tabs .sandbox-action {
+  margin-left: auto;
+}
+
+.sandbox-body > .sandbox-pane-code,
+.sandbox-panel {
+  grid-row: 2;
+  grid-column: 1;
+  min-height: 0;
+}
+
+.sandbox-body .cm-editor {
+  height: 100%;
+}
+
+.sandbox-panel {
+  overflow: auto;
+  background: var(--color-bg);
+}
+
+.sandbox-panel .sandbox-frame {
+  height: 100%;
+  border-bottom: none;
+}
+
+.prose .sandbox-panel .sandbox-console {
+  max-height: none;
+  padding-left: 0;
+}
+
+.prose .sandbox-console li + li {
+  margin-top: 0;
+}
+
+.sandbox-body:not([data-view='code']) > .sandbox-pane-code,
+.sandbox-body:not([data-view='result']) > .sandbox-pane-result,
+.sandbox-body:not([data-view='console']) > .sandbox-pane-console {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .prose > figure.code.sandbox-active {
+    grid-column: full;
+    justify-self: center;
+    width: min(100% - 2 * var(--gutter), 72rem);
+  }
+
+  /* Same height as the code block: the tabs take their row from the right column only. */
+  .sandbox-body {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    height: var(--sandbox-height);
+  }
+
+  .sandbox-tabs {
+    grid-row: 1;
+    grid-column: 2;
+    border-left: 1px solid var(--color-bg-inset);
+  }
+
+  .sandbox-tab-code {
+    display: none;
+  }
+
+  /* The editor fills the left column, beside the tabs as well. */
+  .sandbox-body > .sandbox-pane-code {
+    display: block;
+    grid-row: 1 / span 2;
+  }
+
+  .sandbox-panel {
+    grid-column: 2;
+    border-left: 1px solid var(--color-bg-inset);
+  }
+
+  .sandbox-tab[aria-selected] {
+    color: var(--color-text-muted);
+    border-bottom-color: transparent;
+  }
+
+  .sandbox-tab.sandbox-side {
+    color: var(--color-cyan);
+    border-bottom-color: var(--color-cyan);
+  }
+
+  .sandbox-body > .sandbox-pane-result,
+  .sandbox-body > .sandbox-pane-console {
+    display: none;
+  }
+
+  .sandbox-body[data-side='result'] > .sandbox-pane-result,
+  .sandbox-body[data-side='console'] > .sandbox-pane-console {
+    display: block;
+  }
+}
+
+figure.code .sandbox-run,
+figure.code .sandbox-action {
+  display: inline-grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  padding: 0;
+  border-color: transparent;
+}
+
+figure.code .sandbox-run svg,
+figure.code .sandbox-action svg {
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+figure.code .sandbox-run:focus-visible,
+figure.code .sandbox-action:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 1px;
+}
+
+figure.code .sandbox-run[hidden] {
+  display: none;
+}
+
+figure.code .sandbox-run:disabled svg {
+  animation: sandbox-pulse 1s ease-in-out infinite alternate;
+}
+
+figure.code .sandbox-run.sandbox-failed {
+  color: var(--color-pink);
+}
+
+@keyframes sandbox-pulse {
+  to {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  figure.code .sandbox-run:disabled svg {
+    animation: none;
+  }
+}
+
+/* Motion, in the site's retro sci-fi look. src/styles/global.css turns these
+ * off for readers who prefer reduced motion, and sandbox-client.ts skips its
+ * own animations for them. */
+
+.sandbox-body {
+  position: relative;
+}
+
+.sandbox-body.sandbox-powering-on {
+  overflow: clip;
+}
+
+.sandbox-panel {
+  background-image: var(--scanlines);
+}
+
+/* The panes power on like a CRT: a bright line that opens to full height. */
+.sandbox-powering-on > .sandbox-panel,
+.sandbox-powering-on > .sandbox-tabs {
+  transform-origin: center;
+  animation: sandbox-crt-on 480ms 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes sandbox-crt-on {
+  0% {
+    filter: brightness(2);
+    transform: scale(0.2, 0.006);
+  }
+
+  40% {
+    filter: brightness(1.6);
+    transform: scale(1, 0.006);
+  }
+
+  70% {
+    filter: brightness(1.2);
+    transform: scale(1, 1);
+  }
+
+  80% {
+    filter: brightness(0.8);
+  }
+
+  100% {
+    filter: none;
+    transform: none;
+  }
+}
+
+/* The glare over the figure while it switches off and on (see crtOff in sandbox-client.ts). */
+figure.code.sandbox-switching {
+  position: relative;
+}
+
+figure.code.sandbox-switching::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  background: rgb(120 230 228);
+  box-shadow: 0 0 10px rgb(0 255 249 / 0.4);
+  opacity: 0;
+}
+
+/* The scan line that redraws the code block after closing (see redraw in sandbox-client.ts). */
+figure.code.sandbox-redrawing {
+  position: relative;
+}
+
+figure.code.sandbox-redrawing::after {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  pointer-events: none;
+  content: '';
+  background: rgb(0 255 249 / 0.6);
+  box-shadow: 0 0 6px rgb(0 255 249 / 0.4);
+}
+
+/* A scan beam sweeps down once as the sandbox opens. */
+.sandbox-powering-on::after {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 3rem;
+  pointer-events: none;
+  content: '';
+  background: linear-gradient(to bottom, transparent, rgb(0 255 249 / 0.08) 80%, rgb(0 255 249 / 0.4));
+  box-shadow: 0 2px 8px rgb(0 255 249 / 0.25);
+  animation: sandbox-scan 700ms 120ms ease-in-out both;
+}
+
+@keyframes sandbox-scan {
+  from {
+    opacity: 1;
+    transform: translateY(-3rem);
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(var(--sandbox-height));
+  }
+}
+
+/* Console lines are typed out, one after another (see print in sandbox-client.ts). */
+.sandbox-console li {
+  animation: sandbox-type 240ms steps(12, end) backwards;
+}
+
+@keyframes sandbox-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}

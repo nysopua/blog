@@ -2,9 +2,11 @@
 import { render } from 'astro:content';
 import ButtonLink from '../../components/ButtonLink.astro';
 import PrivateBadge from '../../components/PrivateBadge.astro';
+import SandboxLoader from '../../components/SandboxLoader.astro';
 import TagList from '../../components/TagList.astro';
 import Base from '../../layouts/Base.astro';
 import { formatDate, getVisibleNotes, summarize, type Note } from '../../lib/notes';
+import { sandboxVersions } from '../../lib/sandbox';
 import '../../styles/code.css';
 import '../../styles/prose.css';
 
@@ -19,6 +21,7 @@ interface Props {
 
 const { note } = Astro.props;
 const { Content } = await render(note);
+const hasSandbox = sandboxVersions(note.body ?? '').length > 0;
 ---
 
 <Base title={`${note.data.title} | NYSOPUA.DEV`} description={summarize(note)}>
@@ -41,6 +44,7 @@ const { Content } = await render(note);
     <div class="prose">
       <Content />
     </div>
+    {hasSandbox && <SandboxLoader />}
     <footer class="container">
       <ButtonLink href="/blog/"><span class="arrow" aria-hidden="true">&lt;</span> Back to Blog</ButtonLink>
     </footer>

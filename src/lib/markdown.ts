@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import type { satteri } from '@astrojs/markdown-satteri';
 import type { transformerNotationDiff } from '@shikijs/transformers';
+import { describeFenceError, parseFence } from './sandbox.ts';
+import { compile } from './sandbox-compile.ts';
 
 type ShikiTransformer = ReturnType<typeof transformerNotationDiff>;
 type HastPlugin = NonNullable<NonNullable<Parameters<typeof satteri>[0]>['hastPlugins']>[number];
@@ -55,6 +57,11 @@ const span = (className: string, text: string) => ({
  * Wraps each code block in `<figure class="code">` with a `<figcaption>` that
  * shows the file name from the fence meta (```ts title="src/order.ts") and the
  * language. Plain text blocks without a title get no caption.
+ *
+ * A `sandbox` fence (see ./sandbox.ts) also gets a hidden 「動かす」 icon button, and
+ * the figure gets its React version and its code compiled ahead of time, so
+ * the first run needs no compiler in the browser. The sandbox script shows the button, so a
+ * page without that script never shows one that does nothing.
  */
 export function transformerCodeFigure(): ShikiTransformer {
   return {
@@ -62,8 +69,28 @@ export function transformerCodeFigure(): ShikiTransformer {
     root(root) {
       const { lang, meta } = this.options;
       const title = meta?.__raw?.match(/title="([^"]+)"/)?.[1];
+      const fence = parseFence(lang, meta?.__raw ?? '');
+      if (fence.kind === 'invalid') throw new Error(`${describeFenceError(fence.error)}: \`\`\`${lang} ${meta?.__raw}`);
+      const sandbox = fence.kind === 'sandbox' ? fence.sandbox : undefined;
+      const program = sandbox ? compile(this.source) : undefined;
+      if (program && !program.ok) throw new Error(`sandbox code in ${sandbox?.file} does not compile: ${program.error}`);
       const labels = [];
       if (title) labels.push(span('title', title));
+      if (sandbox) {
+        labels.push({
+          type: 'element' as const,
+          tagName: 'button',
+          properties: { type: 'button', className: ['sandbox-run'], dataSandboxRun: '', hidden: true, ariaLabel: '編集して動かす', title: '編集して動かす' },
+          children: [
+            {
+              type: 'element' as const,
+              tagName: 'svg',
+              properties: { viewBox: '0 0 24 24', ariaHidden: 'true' },
+              children: [{ type: 'element' as const, tagName: 'path', properties: { d: 'M8 7l-5 5l5 5M16 7l5 5l-5 5M14 4l-4 16' }, children: [] }],
+            },
+          ],
+        });
+      }
       if (!unlabeledLangs.has(lang)) labels.push(span('lang', lang));
       const caption = { type: 'element' as const, tagName: 'figcaption', properties: {}, children: labels };
       const pre = root.children.filter((node) => node.type === 'element');
@@ -73,7 +100,10 @@ export function transformerCodeFigure(): ShikiTransformer {
           {
             type: 'element',
             tagName: 'figure',
-            properties: { className: ['code'] },
+            properties:
+              sandbox && program?.ok
+                ? { className: ['code'], dataSandboxReact: sandbox.react, dataSandboxPanel: sandbox.panel, dataSandboxProgram: program.value }
+                : { className: ['code'] },
             children: labels.length > 0 ? [caption, ...pre] : pre,
           },
         ],
