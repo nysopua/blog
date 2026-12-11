@@ -1,6 +1,8 @@
 /* Code blocks rendered by shiki with src/lib/markdown.ts and @shikijs/transformers. */
 
 figure.code {
+  --code-gutter: var(--space-lg);
+
   background: var(--code-bg);
   border: 1px solid var(--color-bg-inset);
   border-left: 3px solid var(--color-green);
@@ -10,7 +12,7 @@ figure.code figcaption {
   display: flex;
   gap: var(--space-md);
   justify-content: space-between;
-  padding: var(--space-xs) var(--space-lg);
+  padding: var(--space-xs) var(--code-gutter);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: 1.8;
@@ -56,7 +58,7 @@ figure.code .line {
   display: inline-block;
   width: 100%;
   min-height: 1lh;
-  padding-inline: var(--space-lg);
+  padding-inline: var(--code-gutter);
   vertical-align: top;
 }
 
@@ -88,14 +90,35 @@ figure.code .line.remove::before {
   content: '-';
 }
 
-@media (max-width: 480px) {
-  figure.code pre {
-    font-size: 0.8125rem;
+/*
+ * Phones wrap long lines instead of scrolling sideways. The rest of a wrapped
+ * line hangs four columns deeper than the line's own indent (--indent, set by
+ * src/lib/markdown.ts). Nested code steps two columns, so a hang of four does
+ * not read as the next nested line. The editor in src/lib/sandbox-client.ts
+ * wraps the same way.
+ */
+@media (max-width: 40rem) {
+  figure.code code {
+    width: auto;
   }
 
-  figure.code figcaption,
   figure.code .line {
-    padding-inline: var(--space-md);
+    --hang: calc(var(--indent, 0ch) + 4ch);
+
+    padding-left: calc(var(--code-gutter) + var(--hang));
+    text-indent: calc(-1 * var(--hang));
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 480px) {
+  figure.code {
+    --code-gutter: var(--space-md);
+  }
+
+  figure.code pre {
+    font-size: 0.8125rem;
   }
 
   figure.code .line.diff::before {
