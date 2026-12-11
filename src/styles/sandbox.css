@@ -396,3 +396,21 @@ figure.code.sandbox-redrawing::after {
     clip-path: inset(0);
   }
 }
+
+/* Finger-sized targets on touch screens. Last, so it wins over the sizes above. */
+@media (pointer: coarse) {
+  figure.code figcaption {
+    align-items: center;
+  }
+
+  figure.code .sandbox-run,
+  figure.code .sandbox-action {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .sandbox-tab {
+    min-height: 2.5rem;
+    padding-inline: var(--space-md);
+  }
+}
