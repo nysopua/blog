@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { satteri } from '@astrojs/markdown-satteri';
 import type { transformerNotationDiff } from '@shikijs/transformers';
 
@@ -80,3 +81,116 @@ export function transformerCodeFigure(): ShikiTransformer {
     },
   };
 }
+
+const premisePrefix = /^前提[:：]\s*/;
+const sloganPrefix = /^合言葉[:：]\s*/;
+
+/**
+ * Turns a `## 前提: <fact>` section into `<section class="premise">`: the one
+ * fact the article rests on, an optional `合言葉: …` line that makes it easy to
+ * remember, and the ordered list right under them: what follows
+ * from that fact. Each item gets an id (`premise-1`, …) so the body can link
+ * back to it. Anything after the list stays outside the box.
+ */
+export const premiseBlocks: HastPlugin = {
+  name: 'premise-blocks',
+  element: {
+    filter: ['h2'],
+    visit(node, ctx) {
+      const first = node.children[0];
+      if (first?.type !== 'text' || !premisePrefix.test(first.value)) return;
+      const parent = ctx.parent(node);
+      const start = ctx.indexOf(node);
+      if (start === undefined) return;
+      // The box holds the fact, an optional `合言葉: …` line, and the list right
+      // under them, nothing else. Sources, figures and commentary that follow
+      // stay in the article flow.
+      const elements = parent.children.slice(start + 1).filter((sibling) => sibling.type === 'element');
+      const sloganLine = elements[0] && isTag('p')(elements[0]) && sloganPrefix.test(ctx.textContent(elements[0])) ? elements[0] : undefined;
+      const next = elements[sloganLine ? 1 : 0];
+      const list = next && isTag('ol')(next) ? next : undefined;
+      let n = 0;
+      const content = [];
+      if (sloganLine) {
+        const [head, ...tail] = sloganLine.children;
+        content.push({
+          ...sloganLine,
+          properties: { className: ['premise-slogan'] },
+          children: [
+            span('premise-slogan-label', '合言葉'),
+            ...(head?.type === 'text' ? [{ ...head, value: head.value.replace(sloganPrefix, '') }] : head ? [head] : []),
+            ...tail,
+          ],
+        });
+        ctx.removeNode(sloganLine);
+      }
+      if (list) {
+        content.push({
+          ...list,
+          properties: { ...list.properties, className: ['premise-consequences'] },
+          children: list.children.map((item) =>
+            isTag('li')(item) ? { ...item, properties: { ...item.properties, id: `premise-${++n}` } } : item,
+          ),
+        });
+        ctx.removeNode(list);
+      }
+      ctx.replaceNode(node, {
+        type: 'element',
+        tagName: 'section',
+        properties: { className: ['premise'], ariaLabelledBy: 'premise' },
+        children: [
+          {
+            ...node,
+            properties: { ...node.properties, id: 'premise' },
+            children: [
+              span('premise-label', '前提'),
+              {
+                type: 'element',
+                tagName: 'span',
+                properties: { className: ['premise-fact'] },
+                children: [{ ...first, value: first.value.replace(premisePrefix, '') }, ...node.children.slice(1)],
+              },
+            ],
+          },
+          ...content,
+        ],
+      } as never);
+    },
+  },
+};
+
+/**
+ * Inlines a paragraph that holds only an SVG image (`![説明](./figures/x.svg)`)
+ * as `<figure>`, so the drawing takes its colors from the site's CSS and its
+ * text stays text. The image's alt becomes the caption.
+ */
+export const inlineSvgFigures: HastPlugin = {
+  name: 'inline-svg-figures',
+  element: {
+    filter: ['p'],
+    visit(node, ctx) {
+      const elements = node.children.filter((child) => child.type === 'element');
+      const img = elements[0];
+      if (elements.length !== 1 || !isTag('img')(img)) return;
+      if (node.children.some((child) => child.type === 'text' && child.value.trim() !== '')) return;
+      const src = String(img.properties?.src ?? '');
+      if (!src.startsWith('./') || !src.endsWith('.svg') || !ctx.fileURL) return;
+      const svg = readFileSync(new URL(src, ctx.fileURL), 'utf8').replace(/^<\?xml[^>]*>\s*/, '');
+      const alt = String(img.properties?.alt ?? '');
+      ctx.replaceNode(node, {
+        type: 'element',
+        tagName: 'figure',
+        properties: { className: ['figure'] },
+        children: [
+          {
+            type: 'element',
+            tagName: 'div',
+            properties: { className: ['figure-scroll'], tabIndex: 0, role: 'region', ariaLabel: '図' },
+            children: [{ type: 'raw', value: svg }],
+          },
+          { type: 'element', tagName: 'figcaption', properties: {}, children: [{ type: 'text', value: alt }] },
+        ],
+      } as never);
+    },
+  },
+};

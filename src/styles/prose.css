@@ -125,6 +125,7 @@
 
 .prose :not(pre) > code {
   padding: 0.15em 0.4em;
+  font-variant-ligatures: none;
   font-size: 0.875em;
   color: var(--color-green);
   background: var(--color-bg-inset);
@@ -196,4 +197,219 @@
     grid-column: full;
     border-right: none;
   }
+}
+
+/*
+ * The one fact an article rests on, and what follows from it. The list is drawn
+ * as branches out of the fact, so the shape says "one fact, many consequences".
+ */
+.prose > .premise {
+  --branch: rgb(0 255 249 / 0.55);
+
+  padding: var(--space-lg);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-line);
+  border-top: 2px solid var(--color-cyan);
+}
+
+.premise > * + * {
+  margin-top: 1em;
+}
+
+.premise h2 {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.premise-label {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  letter-spacing: 0.2em;
+  color: var(--color-cyan);
+}
+
+.premise-fact {
+  font-size: var(--text-xl);
+  line-height: 1.6;
+  color: var(--color-text);
+  text-shadow: 0 0 12px rgb(0 255 249 / 0.25);
+}
+
+.premise .premise-consequences {
+  padding-left: 0;
+  list-style: none;
+  counter-reset: consequence;
+}
+
+.premise-consequences > li {
+  position: relative;
+  padding-left: 2.75em;
+  counter-increment: consequence;
+}
+
+.premise-consequences > li + li {
+  margin-top: 0.75em;
+}
+
+/* The trunk: runs down from the fact and stops at the last branch. */
+.premise-consequences > li::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0.5em;
+  content: '';
+  border-left: 1px solid var(--branch);
+}
+
+.premise-consequences > li + li::before {
+  top: -0.75em;
+}
+
+.premise-consequences > li:last-child::before {
+  bottom: auto;
+  height: 0.95em;
+}
+
+.premise-consequences > li + li:last-child::before {
+  height: 1.7em;
+}
+
+/* The branch and its number. */
+.premise-consequences > li::after {
+  position: absolute;
+  top: 0;
+  left: 0.5em;
+  font-family: var(--font-mono);
+  color: var(--color-cyan);
+  content: '─' counter(consequence);
+}
+
+.prose > * + .premise,
+.prose > .premise + * {
+  margin-top: 3em;
+}
+
+/* When the list follows the fact directly, the trunk starts at the fact. */
+.premise h2 + .premise-consequences > li:first-child::before {
+  top: -1em;
+}
+
+.premise-consequences > li:target {
+  background: rgb(0 255 249 / 0.06);
+}
+
+/* Figures drawn as SVG and inlined at build time. The SVG only carries
+   classes; the colors come from here so they follow the site's palette. */
+.prose > figure.figure {
+  grid-column: content;
+}
+
+.figure-scroll {
+  overflow-x: auto;
+}
+
+.figure svg {
+  display: block;
+  min-width: 36rem;
+  max-width: 100%;
+  height: auto;
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+
+.figure figcaption {
+  margin-top: var(--space-sm);
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  color: var(--color-text-secondary);
+}
+
+.figure text {
+  fill: var(--color-text);
+}
+
+.figure .fig-row {
+  font-weight: 600;
+  fill: var(--color-cyan);
+}
+
+.figure .fig-box rect {
+  fill: var(--color-bg-raised);
+  stroke: var(--color-line);
+  stroke-width: 1;
+}
+
+.figure .fig-bad rect {
+  fill: rgb(255 0 255 / 0.08);
+  stroke: var(--color-magenta);
+  stroke-width: 1.5;
+}
+
+.figure .fig-num,
+.figure .fig-gap {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--color-text-muted);
+}
+
+.figure .fig-flag {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--color-magenta);
+}
+
+.figure .fig-arrow {
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.2;
+}
+
+.figure .fig-code {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  fill: var(--color-green);
+}
+
+.figure .fig-fn rect {
+  fill: var(--color-bg-inset);
+}
+
+.figure .fig-ref rect {
+  stroke: var(--color-cyan);
+  stroke-width: 1.5;
+}
+
+.figure .fig-old {
+  stroke-dasharray: 4 4;
+  opacity: 0.6;
+}
+
+.figure .fig-note {
+  font-size: 12px;
+  fill: var(--color-magenta);
+}
+
+/* A short phrase to carry the fact around, like 「南を向いて左が東」. */
+.premise .premise-slogan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-magenta);
+  text-shadow: 0 0 10px rgb(255 0 255 / 0.35);
+}
+
+.premise-slogan-label {
+  font-size: var(--text-xs);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  color: var(--color-text-muted);
+  text-shadow: none;
+}
+
+.premise h2 + .premise-slogan + .premise-consequences > li:first-child::before {
+  top: -1em;
 }
