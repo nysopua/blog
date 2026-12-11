@@ -1,9 +1,9 @@
 ---
 import PostCard from '../../components/PostCard.astro';
 import Base from '../../layouts/Base.astro';
-import { getPublishedNotes } from '../../lib/notes';
+import { getVisibleNotes } from '../../lib/notes';
 
-const notes = await getPublishedNotes();
+const notes = await getVisibleNotes();
 ---
 
 <Base

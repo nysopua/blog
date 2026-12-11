@@ -1,14 +1,15 @@
 ---
 import { render } from 'astro:content';
 import ButtonLink from '../../components/ButtonLink.astro';
+import PrivateBadge from '../../components/PrivateBadge.astro';
 import TagList from '../../components/TagList.astro';
 import Base from '../../layouts/Base.astro';
-import { formatDate, getPublishedNotes, summarize, type Note } from '../../lib/notes';
+import { formatDate, getVisibleNotes, summarize, type Note } from '../../lib/notes';
 import '../../styles/code.css';
 import '../../styles/prose.css';
 
 export async function getStaticPaths() {
-  const notes = await getPublishedNotes();
+  const notes = await getVisibleNotes();
   return notes.map((note) => ({ params: { slug: note.id }, props: { note } }));
 }
 
@@ -26,6 +27,7 @@ const { Content } = await render(note);
       <div class="meta">
         <time datetime={note.data.date.toISOString()}>{formatDate(note.data.date)}</time>
         <TagList tags={note.data.tags} />
+        {!note.data.publish && <PrivateBadge />}
       </div>
       <h1>{note.data.title}</h1>
     </header>
