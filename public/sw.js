@@ -29,9 +29,10 @@ function save(event, response) {
 }
 
 // Pages: the latest version online, the copy from the last visit offline.
+// The navigation preload request starts while the worker boots, so pages are not held back by it.
 async function networkFirst(event) {
   try {
-    return save(event, await fetch(event.request));
+    return save(event, (await event.preloadResponse) ?? (await fetch(event.request)));
   } catch {
     const cached = await caches.match(event.request);
     return cached ?? new Response(OFFLINE_PAGE, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
@@ -78,6 +79,7 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((names) => Promise.all(names.filter((name) => name !== CACHE).map((name) => caches.delete(name))))
+      .then(() => self.registration.navigationPreload?.enable())
       .then(() => self.clients.claim()),
   );
 });
