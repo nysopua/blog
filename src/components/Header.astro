@@ -1,10 +1,14 @@
 ---
 const inBlog = Astro.url.pathname.startsWith('/blog/');
+// The home page's title carries the site name between pages instead (see global.css).
+const carriesBrand = Astro.url.pathname !== '/';
 ---
 
 <header>
   <div class="container inner">
-    <a href="/" class="logo">NYSOPUA.DEV</a>
+    <a href="/" class="logo" data-brand={carriesBrand ? '' : undefined}
+      ><span class="logo-name">NYSOPUA</span><span class="logo-tld">.DEV</span></a
+    >
     <nav aria-label="サイト">
       <a href="/blog/" class="nav-link" aria-current={inBlog ? 'page' : undefined}>Blog</a>
     </nav>
@@ -36,6 +40,18 @@ const inBlog = Astro.url.pathname.startsWith('/blog/');
     letter-spacing: 0.1em;
     color: var(--color-cyan);
     text-shadow: var(--glow-cyan);
+  }
+
+  .logo span {
+    display: inline-block;
+  }
+
+  .logo[data-brand] .logo-name {
+    view-transition-name: brand-name;
+  }
+
+  .logo[data-brand] .logo-tld {
+    view-transition-name: brand-tld;
   }
 
   .logo:hover {

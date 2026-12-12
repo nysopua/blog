@@ -173,6 +173,48 @@ img {
   padding-inline: var(--gutter);
 }
 
+/*
+ * Moving between the home page and the rest of the site, the site name flies
+ * between the home page's title and the header logo and melts into its new
+ * look. Header.astro and pages/index.astro name the two pieces brand-name and
+ * brand-tld. Browsers without cross-document view transitions just navigate.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-group(brand-name),
+::view-transition-group(brand-tld) {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+::view-transition-old(brand-name),
+::view-transition-old(brand-tld) {
+  animation: brand-melt-out 0.6s ease-in both;
+}
+
+::view-transition-new(brand-name),
+::view-transition-new(brand-tld) {
+  animation: brand-melt-in 0.6s ease-out both;
+}
+
+@keyframes brand-melt-out {
+  to {
+    opacity: 0;
+    filter: blur(6px) brightness(2);
+  }
+}
+
+@keyframes brand-melt-in {
+  from {
+    opacity: 0;
+    filter: blur(6px) brightness(2);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
