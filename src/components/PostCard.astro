@@ -1,5 +1,5 @@
 ---
-import { formatDate, summarize, type Note } from '../lib/notes';
+import { formatDate, summarize, titleTransitionName, type Note } from '../lib/notes';
 import PrivateBadge from './PrivateBadge.astro';
 import TagList from './TagList.astro';
 
@@ -16,7 +16,7 @@ const { note } = Astro.props;
     <TagList tags={note.data.tags} />
     {!note.data.publish && <PrivateBadge />}
   </div>
-  <h2><a href={`/blog/${note.id}/`}>{note.data.title}</a></h2>
+  <h2 style={{ viewTransitionName: titleTransitionName(note), viewTransitionClass: 'melt' }}><a href={`/blog/${note.id}/`}>{note.data.title}</a></h2>
   <p class="excerpt">{summarize(note)}</p>
   <p class="more" aria-hidden="true"><span class="arrow">&gt;</span> Read more</p>
 </article>

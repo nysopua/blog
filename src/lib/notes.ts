@@ -15,6 +15,12 @@ export async function getVisibleNotes(): Promise<Note[]> {
 
 const tokyoDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' });
 
+/**
+ * The view transition name that ties a note's title in the list to the title
+ * on its page, so the title moves between them (see global.css).
+ */
+export const titleTransitionName = (note: Note): string => `post-${note.id.replace(/[^a-z0-9-]/gi, '-')}`;
+
 export const formatDate = (date: Date): string => tokyoDate.format(date);
 
 const entities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
