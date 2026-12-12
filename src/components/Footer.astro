@@ -4,7 +4,7 @@ const year = new Date().getFullYear();
 
 <footer>
   <div class="container inner">
-    <p><span class="prompt" aria-hidden="true">&gt;</span> {year} NYSOPUA.DEV</p>
+    <p><span class="prompt" aria-hidden="true">&gt;</span> {year} <span class="name">NYSOPUA</span><span class="tld">.DEV</span></p>
     <p class="status"><span class="dot" aria-hidden="true"></span>System online</p>
   </div>
 </footer>
@@ -34,6 +34,15 @@ const year = new Date().getFullYear();
 
   .prompt {
     color: var(--color-cyan);
+  }
+
+  /* The site name keeps the colors of the header logo and the home page's title. */
+  .name {
+    color: var(--color-cyan);
+  }
+
+  .tld {
+    color: var(--color-magenta);
   }
 
   .status {
