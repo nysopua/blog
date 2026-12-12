@@ -13,7 +13,8 @@
     "test": "node --test src/lib/*.test.ts",
     "deploy": "wrangler pages deploy dist",
     "check:js-budget": "node scripts/check-js-budget.ts",
-    "check:lighthouse": "lhci autorun"
+    "check:lighthouse": "lhci autorun",
+    "icons": "node scripts/generate-icons.ts"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
@@ -21,6 +22,7 @@
     "@types/node": "^25.2.2",
     "esbuild": "0.27.0",
     "oxlint": "^1.43.0",
+    "sharp": "0.35.5",
     "typescript": "^5.9.3",
     "wrangler": "^4.63.0"
   },

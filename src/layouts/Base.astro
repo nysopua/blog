@@ -22,6 +22,7 @@ const { title, description } = Astro.props;
     <meta name="theme-color" content="#0a0a0f" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="preload" href={lcpFontUrl} as="font" type="font/woff2" crossorigin />
     <style is:inline set:html={fontFaceCss}></style>
@@ -39,6 +40,12 @@ const { title, description } = Astro.props;
         if ((from === '/blog/') !== (to === '/blog/')) event.viewTransition.types.add('blog-move');
       });
     </script>
+    {/* Builds only, so `astro dev` never serves pages from the service worker's cache. */}
+    {
+      import.meta.env.PROD && (
+        <script is:inline>addEventListener('load', () => navigator.serviceWorker?.register('/sw.js'));</script>
+      )
+    }
   </head>
   <body>
     <Header />
