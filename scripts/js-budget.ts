@@ -10,7 +10,9 @@ type Budget = {
 
 // Bytes of JS each page may load, e.g. routes: { '/blog/foo/': { bytes: 1024, reason: 'copy button' } }.
 export const budget: Budget = {
-  defaultBytes: 0,
+  // Every page carries one inline script of 501 B, measured: the page transition
+  // script in Base.astro, which marks the pieces that move so only they melt.
+  defaultBytes: 512,
   routes: {},
   features: {
     sandbox: {
