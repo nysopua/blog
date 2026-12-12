@@ -6,6 +6,10 @@
 /sandbox/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Revalidated on every check, so a new service worker reaches readers on their next visit
+/sw.js
+  Cache-Control: no-cache
+
 # Security headers
 /*
   X-Content-Type-Options: nosniff
