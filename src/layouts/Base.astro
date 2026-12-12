@@ -40,6 +40,12 @@ const { title, description } = Astro.props;
         if ((from === '/blog/') !== (to === '/blog/')) event.viewTransition.types.add('blog-move');
       });
     </script>
+    {/* Builds only, so `astro dev` never serves pages from the service worker's cache. */}
+    {
+      import.meta.env.PROD && (
+        <script is:inline>addEventListener('load', () => navigator.serviceWorker?.register('/sw.js'));</script>
+      )
+    }
   </head>
   <body>
     <Header />

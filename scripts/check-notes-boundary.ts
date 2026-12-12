@@ -17,9 +17,9 @@ const note = (frontmatter: string, body: string): string => `---\n${frontmatter}
 const sandboxFence = (marker: string, react: string): string =>
   [`\`\`\`jsx sandbox react="${react}" title="App.js"`, `export default function App() { return '${marker}'; }`, '```'].join('\n');
 
-// The only JS the blog ships: the runnable code block's loader, editor and
-// compiler, and the React runtime it runs with.
-const sandboxScript = /^(_astro\/(SandboxLoader\.astro_[^/]*|sandbox-(client|compile)\.[^/]*)|sandbox\/react-\d+\.\d+\.\d+)\.js$/;
+// The only JS the blog ships: the service worker, the runnable code block's
+// loader, editor and compiler, and the React runtime it runs with.
+const shippedScript = /^(sw|_astro\/(SandboxLoader\.astro_[^/]*|sandbox-(client|compile)\.[^/]*)|sandbox\/react-\d+\.\d+\.\d+)\.js$/;
 
 function fixtureDir(name: string, files: Record<string, string>, copyNotes = false): string {
   const dir = join(work, name);
@@ -103,8 +103,8 @@ function checkPrivateNotesStayOut(): void {
   check('leak: translation marker is absent from dist', containing(translationMarker).length === 0, `${containing(translationMarker).length} files`);
   check('leak: translation slug is absent from dist', containing(translationSlug).length === 0, `${containing(translationSlug).length} files`);
   const scripts = files.map((file) => relative(result.outDir, file)).filter((file) => file.endsWith('.js'));
-  const unexpected = scripts.filter((file) => !sandboxScript.test(file));
-  check('leak: the only .js files in dist are the sandbox\'s', unexpected.length === 0, unexpected.join(', ') || `${scripts.length} sandbox files`);
+  const unexpected = scripts.filter((file) => !shippedScript.test(file));
+  check('leak: the only .js files in dist are the service worker and the sandbox\'s', unexpected.length === 0, unexpected.join(', ') || `${scripts.length} known files`);
 }
 
 const valid = { title: 'title: Bad fixture', date: 'date: 2026-11-18', tags: 'tags: []', publish: 'publish: true' };
