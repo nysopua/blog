@@ -175,12 +175,11 @@ img {
 
 /*
  * Moving between pages, the site name flies between the home page's title and
- * the header logo, the word BLOG between the header menu and the blog list's
- * title, and a note's title between its card in the list and its page, melting
- * into its new look. Elements of view transition class `melt` have a name:
- * brand-name, brand-tld and blog-word in Header.astro, pages/index.astro and
- * pages/blog/index.astro, and post-<id> from titleTransitionName in
- * lib/notes.ts.
+ * the header logo, and the word BLOG between the header menu and the blog
+ * list's title, melting into its new look. Elements of view transition class
+ * `melt` have a name: brand-name, brand-tld and blog-word in Header.astro,
+ * pages/index.astro and pages/blog/index.astro. Each name sits on exactly one
+ * element of every page, so every piece always has a partner.
  * The rest of the page swaps at once, so the motion never holds the new page
  * back. Browsers without cross-document view transitions just navigate.
  */
@@ -206,19 +205,6 @@ img {
 
 ::view-transition-new(*.melt) {
   animation: melt-in 0.3s ease-out both;
-}
-
-/*
- * A title with no partner on the other page, like a card's title seen from the
- * home page, swaps at once with the rest of the page.
- */
-::view-transition-old(*.melt):only-child,
-::view-transition-new(*.melt):only-child {
-  animation: none;
-}
-
-::view-transition-old(*.melt):only-child {
-  opacity: 0;
 }
 
 @keyframes melt-out {
