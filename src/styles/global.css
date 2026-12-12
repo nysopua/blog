@@ -173,6 +173,65 @@ img {
   padding-inline: var(--gutter);
 }
 
+/*
+ * Moving between pages, the site name flies between the home page's title and
+ * the header logo, and the word BLOG between the header menu and the blog
+ * list's title, melting into its new look. Elements of view transition class
+ * `melt` have a name: brand-name, brand-tld and blog-word in Header.astro,
+ * pages/index.astro and pages/blog/index.astro. Each name sits on exactly one
+ * element of every page, so every piece always has a partner.
+ *
+ * Only a piece that moves melts: a piece that stays put, like the header logo
+ * between two notes, would only blur in place. The script in Base.astro tells
+ * which pieces move by the transition types brand-move and blog-move. Without
+ * them, a piece crossfades as browsers do by default, which shows nothing when
+ * it stays put.
+ *
+ * The rest of the page swaps at once, so the motion never holds the new page
+ * back. Browsers without cross-document view transitions just navigate.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(*.melt) {
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root:active-view-transition-type(brand-move)::view-transition-old(brand-name),
+:root:active-view-transition-type(brand-move)::view-transition-old(brand-tld),
+:root:active-view-transition-type(blog-move)::view-transition-old(blog-word) {
+  animation: melt-out 0.3s ease-in both;
+}
+
+:root:active-view-transition-type(brand-move)::view-transition-new(brand-name),
+:root:active-view-transition-type(brand-move)::view-transition-new(brand-tld),
+:root:active-view-transition-type(blog-move)::view-transition-new(blog-word) {
+  animation: melt-in 0.3s ease-out both;
+}
+
+@keyframes melt-out {
+  to {
+    opacity: 0;
+    filter: blur(6px) brightness(2);
+  }
+}
+
+@keyframes melt-in {
+  from {
+    opacity: 0;
+    filter: blur(6px) brightness(2);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -25,6 +25,20 @@ const { title, description } = Astro.props;
     <link rel="manifest" href="/manifest.json" />
     <link rel="preload" href={lcpFontUrl} as="font" type="font/woff2" crossorigin />
     <style is:inline set:html={fontFaceCss}></style>
+    {/*
+      Marks which pieces of the page transition move, so only they melt (see global.css).
+      The site name moves when exactly one side is the home page, BLOG when exactly one side is the blog list.
+    */}
+    <script is:inline>
+      addEventListener('pagereveal', (event) => {
+        const activation = globalThis.navigation?.activation;
+        if (!event.viewTransition || !activation?.from) return;
+        const from = new URL(activation.from.url).pathname;
+        const to = new URL(activation.entry.url).pathname;
+        if ((from === '/') !== (to === '/')) event.viewTransition.types.add('brand-move');
+        if ((from === '/blog/') !== (to === '/blog/')) event.viewTransition.types.add('blog-move');
+      });
+    </script>
   </head>
   <body>
     <Header />

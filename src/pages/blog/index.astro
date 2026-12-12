@@ -12,7 +12,7 @@ const notes = await getVisibleNotes();
 >
   <div class="container">
     <header>
-      <h1><span class="prompt" aria-hidden="true">&gt;</span> BLOG</h1>
+      <h1><span class="prompt" aria-hidden="true">&gt;</span> <span class="word">BLOG</span></h1>
       <p>Thoughts on software engineering, functional programming, and technology.</p>
     </header>
     <ul>
@@ -40,6 +40,12 @@ const notes = await getVisibleNotes();
     letter-spacing: 0.2em;
     color: var(--color-cyan);
     text-shadow: var(--glow-cyan);
+  }
+
+  .word {
+    display: inline-block;
+    view-transition-name: blog-word;
+    view-transition-class: melt;
   }
 
   .prompt {
